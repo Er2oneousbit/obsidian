@@ -120,10 +120,10 @@ python3 delorean.py -i <interface>
 
 ---
 
-> [!note] **See also** — the clock-skew fix here unblocks [[Services/Active Directory/Kerberos|Kerberos]] attacks; time-shift MITM overlaps the rogue-name-resolution surface of [[Services/Network Management/NetBIOS|NetBIOS]]/[[Services/Network Management/DNS|DNS]] (both need an on-path/spoofing position).
+> [!note] **See also** — the clock-skew fix here unblocks [[Services/Active Directory/Kerberos|Kerberos]] attacks; time-shift MITM overlaps the rogue-name-resolution surface of [[Services/Network Management/NetBIOS|NetBIOS]]/[[Services/Network Management/DNS|DNS]] (both need an on-path/spoofing position). Inside Metasploit you can skip the system clock entirely: `set KrbClockSkew <offset>` (see [[Class notes/HTB Academy/CPTS v2 (claude)/Metasploit|Metasploit]]).
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-23*
+*Updated: 2026-10-11*
 *Model: claude-opus-4-8*
