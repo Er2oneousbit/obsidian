@@ -39,6 +39,7 @@ Notes here follow the [[Class notes/HTB Academy/Notes|CWES/CPTS note skeleton]] 
 ### Infrastructure / host
 - [[Techniques/Container Escape|Container Escape]] — breaking out of a container to the host: socket, capabilities, `release_agent`, host mounts, K8s pod→node.
 - [[Techniques/Network Device Pentesting|Network Device Pentesting]] — routers/switches/firewalls: SNMP, default creds, vendor CVEs (Cisco/Palo/Fortinet/Juniper/F5).
+- [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]] — TLS SNI vs HTTP `Host`: vhost/origin discovery from certificates, SNI-filter and WAF bypass, domain fronting, ECH.
 
 ### Evasion
 - [[Techniques/AV & EDR Evasion|AV & EDR Evasion]] — AMSI bypass, payload obfuscation, process injection, EDR unhooking.
@@ -46,5 +47,5 @@ Notes here follow the [[Class notes/HTB Academy/Notes|CWES/CPTS note skeleton]] 
 ---
 
 *Created: 2026-08-28*
-*Updated: 2026-09-17*
+*Updated: 2026-10-08*
 *Model: claude-opus-5*

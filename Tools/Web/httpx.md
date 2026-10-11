@@ -7,6 +7,8 @@ Fast multi-purpose HTTP toolkit from ProjectDiscovery. Probes a list of hosts/UR
 **Source:** https://github.com/projectdiscovery/httpx
 **Install:** `go install github.com/projectdiscovery/httpx/cmd/httpx@latest` or `sudo apt install httpx-toolkit`
 
+> [!warning] **On Kali the command is `httpx-toolkit`, not `httpx`.** `/usr/bin/httpx` belongs to the *Python* httpx HTTP client (`python3-httpx`), so `cat hosts.txt | httpx -silent` runs the wrong program (`httpx -h` errors with *"Option '-h' requires 2 arguments"*; verified 2026-10-11). Use `httpx-toolkit` with the apt package, or put a `go install`ed binary (`~/go/bin/httpx`) ahead of `/usr/bin` in `$PATH`. Every example below written as `httpx` means ProjectDiscovery's tool.
+
 ```bash
 cat hosts.txt | httpx -silent
 ```
@@ -174,10 +176,10 @@ cat hosts.txt | httpx -silent -match-string "login\|signin\|password"
 
 
 > [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] (CPTS v2). Services: [[Services/Web Services/HTTP-HTTPS|HTTP/HTTPS]] — mass probing (status/title/tech/TLS) and feeding live hosts into nuclei.
-> Also used in [[Class notes/HTB Academy/CPTS v2 (claude)/Attacking Common Applications|Attacking Common Applications]] (CPTS v2).
+> Also used in [[Class notes/HTB Academy/CPTS v2 (claude)/Attacking Common Applications|Attacking Common Applications]] (CPTS v2). Also [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]] — probing the hostnames harvested from certificate SAN/CN fields.
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-09-24*
-*Model: claude-opus-5*
+*Updated: 2026-10-11*
+*Model: claude-opus-5-5*

@@ -631,10 +631,10 @@ foreach ($entry in $targets) {
 
 ---
 
-> [!note] **See also** — the certificate side of TLS is [[Standards & Protocols/X509-PKI|X.509 / PKI]] (chain validation and how it's bypassed). TLS wraps almost every service here: [[Services/Network Management/LDAP|LDAPS]] (relay/channel-binding), and the STARTTLS-strip variants in the email service notes (SMTP/IMAP/POP3) and web services on 443. The ASA SSL VPN portal in [[Services/Remote Access/Cisco AnyConnect|Cisco AnyConnect]] is assessed the same way (cipher/protocol/cert posture on 443).
+> [!note] **See also** — the certificate side of TLS is [[Standards & Protocols/X509-PKI|X.509 / PKI]] (chain validation and how it's bypassed). TLS wraps almost every service here: [[Services/Network Management/LDAP|LDAPS]] (relay/channel-binding), and the STARTTLS-strip variants in the email service notes (SMTP/IMAP/POP3) and web services on 443. The ASA SSL VPN portal in [[Services/Remote Access/Cisco AnyConnect|Cisco AnyConnect]] is assessed the same way (cipher/protocol/cert posture on 443). Abusing the SNI value itself — vhost discovery, SNI/`Host` mismatch, SNI-filter bypass, ECH — is [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]].
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-26*
+*Updated: 2026-10-08*
 *Model: claude-opus-4-8*

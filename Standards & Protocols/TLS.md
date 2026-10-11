@@ -71,6 +71,7 @@ TLS assumes both peers negotiate honestly and the client validates the server's 
 
 - [[Services/Network Management/TLS|TLS (testing)]] — the hands-on counterpart: testssl.sh / sslyze / openssl enumeration, per-vuln checks (Heartbleed, POODLE, CRIME…), cipher/version audits, and certificate inspection.
 - [[X509-PKI|X.509 / PKI]] — the certificate side: chain / hostname validation bypass is how a TLS MITM actually lands.
+- [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]] — the **SNI** field itself as an attack surface: it is cleartext (so middleboxes filter on it, and ECH is the answer), it selects the certificate rather than the application, and a handshake name that disagrees with the HTTP `Host` header splits routing decisions across layers.
 - [[Services/Email/SMTP|SMTP]] / [[Services/Email/IMAP|IMAP]] / [[Services/Email/POP3|POP3]] — opportunistic **STARTTLS** is the classic stripping / downgrade surface.
 
 **Tooling:** `testssl.sh`, `sslyze`, `openssl s_client`, `nmap --script ssl-enum-ciphers` — all covered in the testing note.
@@ -79,8 +80,8 @@ TLS assumes both peers negotiate honestly and the client validates the server's 
 
 ## See also
 
-[[X509-PKI|X.509 / PKI]] (the certificate / trust-chain substrate TLS authenticates with), [[Services/Network Management/TLS|TLS (testing)]] (the hands-on attack/enum note), [[SAML]] / [[JWT]] (app-layer signing that rides *over* TLS)  ·  Index: [[_Standards & Protocols]]
+[[X509-PKI|X.509 / PKI]] (the certificate / trust-chain substrate TLS authenticates with), [[Services/Network Management/TLS|TLS (testing)]] (the hands-on attack/enum note), [[SAML]] / [[JWT]] (app-layer signing that rides *over* TLS), [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]] (attacking the SNI field and vhost routing)  ·  Index: [[_Standards & Protocols]]
 
 *Created: 2026-09-26*
-*Updated: 2026-09-26*
+*Updated: 2026-10-08*
 *Model: claude-opus-4-8*

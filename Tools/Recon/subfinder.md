@@ -95,10 +95,10 @@ subfinder -d inlanefreight.com -silent | httpx -silent -ip -o live-hosts.txt
 
 
 > [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] (CPTS v2).
-> Also used in [[Class notes/HTB Academy/CPTS v2 (claude)/Attacking Common Services|Attacking Common Services]] (CPTS v2).
+> Also used in [[Class notes/HTB Academy/CPTS v2 (claude)/Attacking Common Services|Attacking Common Services]] (CPTS v2). Also [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]] — building the candidate hostname/IP list for origin discovery behind a CDN.
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-07-31*
+*Updated: 2026-10-08*
 *Model: claude-opus-5*

@@ -88,7 +88,8 @@ whois -h whois.radb.net -- '-i origin AS12345'
 # Resolve ASN to CIDR ranges
 whois -h whois.radb.net -- '-i origin AS12345' | grep -E "^route"
 
-# Faster, scriptable — projectdiscovery asnmap (org / domain / ASN / IP → CIDRs)
+# Faster, scriptable — projectdiscovery asnmap (org / domain / ASN / IP → CIDRs).
+# Needs a free ProjectDiscovery Cloud API key: export PDCP_API_KEY=... (or run `asnmap -auth` once)
 asnmap -org "Example Corp" -silent          # all prefixes for an org
 asnmap -d example.com -silent               # ASN + prefixes from a domain
 asnmap -a AS12345 -silent | tee ranges.txt  # CIDRs for an ASN
@@ -125,10 +126,12 @@ curl -s "https://crt.sh/?q=%.example.com&output=json" | jq -r '.[].name_value' |
 
 # theHarvester — aggregate passive DNS, emails, IPs from multiple sources
 theHarvester -d example.com -b all
-theHarvester -d example.com -b google,bing,dnsdumpster,crtsh,virustotal
-theHarvester -d example.com -b all -l 500 -f output.html
+theHarvester -d example.com -b crtsh,dnsdumpster,duckduckgo,otx,virustotal,hackertarget
+theHarvester -d example.com -b all -l 500 -f output     # -f writes output.xml + output.json (no HTML report)
 
-# Common sources: google, bing, dnsdumpster, crtsh, virustotal, shodan, anubis, otx
+# Current sources (theHarvester -h): crtsh, dnsdumpster, duckduckgo, otx, hackertarget, rapiddns, urlscan,
+# virustotal, shodan, censys, securityTrails, hunter, github-code, waybackarchive …
+# google, bing, linkedin and anubis are GONE — old guides that pass them just get errors
 ```
 
 ### Shodan
@@ -168,10 +171,10 @@ print(mmh3.hash(favicon))
 # Step 3: search Shodan for that hash
 shodan search "http.favicon.hash:<hash_value>"
 
-# Example hashes for common software
-# http.favicon.hash:116323821   → Jenkins
-# http.favicon.hash:-297069493  → Cisco ASA
-# http.favicon.hash:1685949644  → Fortinet
+# Example hashes — computed locally from each project's shipped favicon with the snippet above
+# http.favicon.hash:81586312    → Jenkins (jenkinsci/jenkins war/src/main/webapp/favicon.ico)
+# http.favicon.hash:116323821   → Spring Boot ≤2.1 default "leaf" favicon (often a Whitelabel/actuator app)
+# For anything else, hash a KNOWN instance yourself rather than trusting a pasted value
 ```
 
 > [!tip] Useful when you find a custom app on the target and want to find other exposed instances or related infrastructure running the same codebase.
@@ -217,12 +220,12 @@ org:ExampleCorp "example.com" password
 "example.com" token
 "example.com" DB_PASSWORD
 
-# Tools
-git clone https://github.com/trufflesecurity/trufflehog
-trufflehog github --org ExampleCorp
+# Tools (Kali: sudo apt install trufflehog gitleaks)
+trufflehog github --org=ExampleCorp --results=verified   # verified = the credential still works
 
-git clone https://github.com/zricethezav/gitleaks
-gitleaks detect --source /path/to/repo
+# gitleaks ≥8.19: `detect`/`protect` are deprecated → `git` (history) and `dir` (plain files)
+gitleaks git -v /path/to/cloned/repo
+gitleaks dir -v /path/to/directory
 ```
 
 ### Wayback Machine / Historical Pages
@@ -256,9 +259,11 @@ curl https://example.s3.amazonaws.com
 curl https://example-backup.s3.amazonaws.com
 curl https://example-dev.s3.amazonaws.com
 
-# s3scanner (current version is Go — sa7mon/S3Scanner)
+# s3scanner (current version is Go — sa7mon/S3Scanner). Single-dash flags;
+# `scan --buckets-file` was the old Python v2 syntax
 go install github.com/sa7mon/s3scanner@latest
-s3scanner scan --buckets-file buckets.txt
+s3scanner -bucket-file buckets.txt -enumerate          # -enumerate lists objects in readable buckets
+s3scanner -provider gcp -bucket example-backup         # other providers: gcp, digitalocean, linode, …
 
 # Azure blobs
 # https://example.blob.core.windows.net/
@@ -287,9 +292,9 @@ dig axfr @ns2.example.com example.com
 ### Subdomain Brute Force
 
 ```bash
-# gobuster
-gobuster dns -d example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -t 50
-gobuster dns -d example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -r 8.8.8.8 -t 50
+# gobuster 3.8: --do is the domain (-d is now --delay), --resolver has no short form
+gobuster dns --do example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -t 50
+gobuster dns --do example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --resolver 8.8.8.8 -t 50
 
 # ffuf
 ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -u https://FUZZ.example.com -mc 200,301,302,403 -t 50
@@ -297,10 +302,11 @@ ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -u h
 # dnsenum
 dnsenum --dnsserver 8.8.8.8 --enum -p 0 -s 0 -o subdomains.txt -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt example.com
 
-# amass (comprehensive — passive + active)
-amass enum -d example.com
-amass enum -active -d example.com -o amass_output.txt
+# amass v5 (Kali ships 5.1.x) — enum writes to its own asset DB; there is no -o.
+# Read the results back out with `amass subs`:
 amass enum -passive -d example.com
+amass enum -active -d example.com
+amass subs -names -d example.com -o amass_output.txt     # add -ip to include addresses
 
 # subfinder (passive)
 subfinder -d example.com -o subdomains.txt
@@ -327,8 +333,8 @@ puredns resolve perms.txt -r resolvers.txt -w resolved-perms.txt
 # Or with dnsx if puredns isn't installed
 dnsx -l perms.txt -silent -a -o resolved-perms.txt
 
-# Feed survivors straight into the live-host + screenshot pass
-cat resolved-perms.txt | httpx -silent -sc -title -o live-perms.txt
+# Feed survivors straight into the live-host + screenshot pass (httpx-toolkit = ProjectDiscovery httpx on Kali)
+cat resolved-perms.txt | httpx-toolkit -silent -sc -title -o live-perms.txt
 ```
 
 | Flag (gotator) | Description |
@@ -379,7 +385,8 @@ dig sub.example.com CNAME
 dig example.com A
 dig example.com A @8.8.8.8
 
-# All records
+# All records — most resolvers now answer ANY with a minimal/refused reply (RFC 8482),
+# so query the types you care about explicitly (A, AAAA, MX, NS, TXT, SOA, CNAME)
 dig example.com ANY
 
 # MX
@@ -410,7 +417,7 @@ nslookup -type=mx example.com
 | 7.5 | 2008 R2 |
 | 8.0 | 2012 |
 | 8.5 | 2012 R2 |
-| 10.0 | 2016 / 2019 / 2022 |
+| 10.0 | 2016 / 2019 / 2022 / 2025 — IIS 10 alone doesn't pin the version; check other tells (TLS 1.3 = 2022+, `Server` build strings, SMB dialect) |
 
 ---
 
@@ -444,11 +451,13 @@ wafw00f -a https://example.com          # try all WAF fingerprints
 ### Wappalyzer
 
 The official CLI/npm package is discontinued — use the **browser extension**, or get the
-same tech-detection from `whatweb` / `httpx -tech-detect`:
+same tech-detection from `whatweb` / ProjectDiscovery httpx (`httpx-toolkit` on Kali):
 
 ```bash
-httpx -u https://example.com -tech-detect -title -status-code
+httpx-toolkit -u https://example.com -tech-detect -title -status-code
 ```
+
+> [!warning] On Kali, plain `httpx` is the *Python* HTTP client. ProjectDiscovery's tool is installed as **`httpx-toolkit`**; see [[Tools/Web/httpx|httpx]].
 
 ### eyewitness — screenshot at scale
 
@@ -457,18 +466,19 @@ eyewitness --web -f urls.txt --timeout 10 -d screenshots/
 eyewitness --web --single https://example.com
 ```
 
-### aquatone — screenshot + report
+### gowitness — screenshot + report (aquatone's successor)
 
 ```bash
-cat subdomains.txt | aquatone -out aquatone_report/
+# aquatone has been ARCHIVED since 2022 and breaks against current Chrome; gowitness is maintained
+gowitness scan file -f urls.txt --write-db          # then: gowitness report server  (browse the results)
 ```
 
 ### httpx — probe live hosts
 
 ```bash
-# From subfinder/amass output
-cat subdomains.txt | httpx -silent -title -status-code -tech-detect -o live_hosts.txt
-cat resolved.txt | httpx -silent -title -status-code -follow-redirects
+# From subfinder/amass output — Kali installs ProjectDiscovery httpx as httpx-toolkit
+cat subdomains.txt | httpx-toolkit -silent -title -status-code -tech-detect -o live_hosts.txt
+cat resolved.txt | httpx-toolkit -silent -title -status-code -follow-redirects
 ```
 
 ### Netcraft
@@ -483,7 +493,9 @@ A WAF/CDN (Cloudflare, CloudFront, Akamai, Fastly) only protects traffic that go
 
 ```bash
 # 0. Confirm it's actually behind a CDN (else skip this)
-dig +short example.com                 # Cloudflare = 104.16-31.x / 172.64-71.x; CloudFront = *.cloudfront ranges
+dig +short example.com                 # compare against the CDN's published ranges, e.g.:
+curl -s https://www.cloudflare.com/ips-v4    # 15 blocks (104.16.0.0/13, 104.24.0.0/14, 172.64.0.0/13, 162.158.0.0/15, …)
+#  CloudFront: the CLOUDFRONT entries in https://ip-ranges.amazonaws.com/ip-ranges.json
 curl -skI https://example.com | grep -iE 'server:|cf-ray|x-amz-cf|x-akamai|fastly'
 ```
 
@@ -515,12 +527,18 @@ dig +short example.com MX          # MX/SPF frequently expose origin or same-sub
 
 **5. Validate a candidate**, then pin it and route everything there:
 ```bash
-curl -sk -H 'Host: example.com' https://<candidate-ip>/ | grep -i '<title>'
+# --resolve sends the right SNI *and* Host; a bare -H 'Host:' to the IP sends NO SNI, and the
+# origin may then serve its default vhost/cert and look like a miss
+curl -sk --resolve example.com:443:<candidate-ip> https://example.com/ | grep -i '<title>'
+# Many candidates? hakoriginfinder compares each IP's response to the real site:
+prips 203.0.113.0/24 | hakoriginfinder -h https://example.com:443/
 # Title/body matches the real site → origin confirmed:
 echo '<candidate-ip>  example.com' | sudo tee -a /etc/hosts
 ```
 
 > [!tip] Once you hold the origin IP, every later phase (fuzzing, exploitation, brute force) goes **straight to origin** — no WAF signature matching, no CDN rate limit, no "under attack" interstitial. Worth real time before concluding a target is well-defended.
+
+> [!note] Why this works, and the SNI/`Host` details that make a candidate look like a miss, are in [[Techniques/SNI & Host Routing Attacks|SNI & Host Routing Attacks]]. Tools: [[Tools/Recon/hakoriginfinder|hakoriginfinder]], [[Tools/Web/tlsx|tlsx]].
 
 > [!warning] An origin that correctly firewalls inbound 80/443 to the CDN's published ranges can't be reached this way (connection refused/timeout = the firewall is doing its job). And a shared-hosting IP can serve the cert without being your target — always confirm with step 5 before trusting a candidate.
 
@@ -613,7 +631,7 @@ nmap -sV -sC --script=default,vuln 10.10.10.10
 ```bash
 nmap --script http-title,http-headers,http-methods 10.10.10.10 -p 80,443,8080,8443
 nmap --script ssl-cert,ssl-enum-ciphers 10.10.10.10 -p 443,8443
-nmap --script smb-enum-shares,smb-os-discovery 10.10.10.10 -p 445
+nmap --script smb-enum-shares,smb-os-discovery 10.10.10.10 -p 445   # smb-os-discovery needs SMBv1 — silent on modern Windows; use smb2-security-mode / nxc smb instead
 nmap --script snmp-info -sU -p 161 10.10.10.10
 nmap --script ftp-anon,ftp-bounce 10.10.10.10 -p 21
 nmap --script ssh-auth-methods,ssh-hostkey 10.10.10.10 -p 22
@@ -625,8 +643,9 @@ nmap --script banner 10.10.10.10
 ## Web Crawling
 
 ```bash
-# ZAP — spider via CLI
-zap-cli spider https://example.com
+# ZAP — zap-cli is unmaintained; use ZAP's own headless mode or the packaged baseline scan
+zaproxy -cmd -quickurl https://example.com -quickout zap_report.html     # Kali: sudo apt install zaproxy
+docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://example.com
 
 # hakrawler (v2 simplified the flags — depth via -d; no -plain)
 echo "https://example.com" | hakrawler -d 3 | tee crawl_output.txt
@@ -647,7 +666,7 @@ cat crawl_output.txt | grep "example.com" | sort -u > unique_urls.txt
 
 ```bash
 # theHarvester — emails, names, IPs, subdomains
-theHarvester -d example.com -b google,bing,linkedin,hunter -l 500
+theHarvester -d example.com -b hunter,tomba,duckduckgo,crtsh -l 500     # hunter/tomba need API keys; the linkedin source was removed
 
 # LinkedIn — employee enumeration
 # https://www.linkedin.com/search/results/people/?keywords=example+corp
@@ -667,14 +686,14 @@ theHarvester -d example.com -b google,bing,linkedin,hunter -l 500
 Modern OSINT framework — modular, recursive, faster than Recon-ng. Combines subdomain enum, port scanning, web tech fingerprinting, and cloud asset discovery in one pipeline.
 
 ```bash
-# Install
-pip3 install bbot
+# Install (Kali blocks system pip)
+pipx install bbot
 
 # Subdomain enumeration profile (passive sources)
 bbot -t example.com -p subdomain-enum
 
-# With active scanning
-bbot -t example.com -p subdomain-enum -m nmap portscan
+# With active scanning — bbot 2.x has no nmap module; `portscan` (masscan-based) replaced it
+bbot -t example.com -p subdomain-enum -m portscan
 
 # Full OSINT (slower, more noise)
 bbot -t example.com -f safe passive
@@ -685,8 +704,8 @@ bbot -t example.com -f safe passive
 # List available modules
 bbot --list-modules
 
-# Common modules
-bbot -t example.com -m crt subfinder shodan_dns certspotter dnsx httpx
+# Common modules (names from bbot/modules/ — there is no subfinder/dnsx/httpx module; bbot does that itself)
+bbot -t example.com -m crt certspotter shodan_dns
 ```
 
 > [!note] bbot is recursive — newly discovered subdomains are fed back as targets for further enumeration. Significantly more thorough than a single-pass subfinder run.
@@ -715,21 +734,28 @@ spiderfoot -l 0.0.0.0:5001
 # Browse to http://localhost:5001 → New Scan → enter domain
 
 # CLI
-spiderfoot -s example.com -m sfp_bing,sfp_dns,sfp_shodan -o output.csv
+spiderfoot -s example.com -m sfp_dnsresolve,sfp_shodan,sfp_crt -o csv > output.csv   # -o is the FORMAT (tab|csv|json), not a filename
+spiderfoot -s example.com -u passive -o json > output.json                          # -u picks modules by use case
 ```
 
 ### amass (full passive + active)
 
 ```bash
+# amass v5 — flags verified against `amass enum -h` / `amass subs -h` on Kali's 5.1.1
 # Passive only (no direct contact)
-amass enum -passive -d example.com -o passive_subs.txt
+amass enum -passive -d example.com
 
-# Active (brute + permutation + scraping)
-amass enum -active -d example.com -brute -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -o active_subs.txt
+# Active (brute + alterations + scraping)
+amass enum -active -d example.com -brute -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt
 
-# Intel — find related domains from ASN/org
-amass intel -org "Example Corp" -max-dns-queries 500
-amass intel -asn 12345
+# Pull results out of the asset DB (enum has no -o)
+amass subs -names -d example.com -o subs.txt
+amass subs -names -ip -d example.com          # with addresses
+
+# `amass intel` was REMOVED in v4/v5 — seed by ASN / netblock in enum instead:
+amass enum -asn 12345 -d example.com
+amass enum -cidr 203.0.113.0/24 -d example.com
+# org name → ASN: bgp.he.net or asnmap (above)
 ```
 
 ---
@@ -807,12 +833,12 @@ Active
 [ ] Directory brute force — ffuf/gobuster/feroxbuster
 [ ] robots.txt, sitemap.xml, .well-known, .git, .env
 [ ] Web crawl — hakrawler/katana/gospider
-[ ] Screenshot all discovered hosts — eyewitness/aquatone
+[ ] Screenshot all discovered hosts — eyewitness/gowitness (aquatone is archived)
 [ ] Vuln research — searchsploit, ExploitDB, Rapid7 on identified versions
 ```
 
 ---
 
 *Created: 2026-02-27*
-*Updated: 2026-09-26*
-*Model: claude-opus-5*
+*Updated: 2026-10-11*
+*Model: claude-opus-5-5*
