@@ -83,10 +83,10 @@ security find-internet-password -ga <server>
 
 ---
 
-> [!note] **See also** — Windows credential-store peers [[Tools/Credential Dumping/SharpDPAPI|SharpDPAPI]] / [[Tools/Credential Dumping/DonPAPI|DonPAPI]]; cross-platform harvester (also does the Mac keychain) [[Tools/Auth/LaZagne|LaZagne]]; browser store [[Tools/Auth/Firefox Decrypt|Firefox Decrypt]]; crack the hash [[Tools/Auth/hashcat|hashcat]] (`-m 23100`).
+> [!note] **See also** — Windows credential-store peers [[Tools/Credential Dumping/SharpDPAPI|SharpDPAPI]] / [[Tools/Credential Dumping/DonPAPI|DonPAPI]]; cross-platform harvester (also does the Mac keychain) [[Tools/Auth/LaZagne|LaZagne]]; browser store [[Tools/Auth/Firefox Decrypt|Firefox Decrypt]]; crack the hash [[Tools/Auth/hashcat|hashcat]] (`-m 23100`); the Win/Linux credential-attack methodology [[Class notes/HTB Academy/CPTS v2 (claude)/Password Attacks|Password Attacks]].
 
 ---
 
 *Created: 2026-09-28*
-*Updated: 2026-09-28*
+*Updated: 2026-10-12*
 *Model: claude-opus-4-8*

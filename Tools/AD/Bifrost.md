@@ -57,10 +57,10 @@ instead of shipping over Rubeus/impacket. Roasted hashes crack with
 [[Tools/Auth/hashcat|hashcat]] (`-m 13100`/`18200`) / [[Tools/Auth/john the ripper|john]].
 Extract the keytab feeding `-keytab` with [[Tools/Auth/keytabextract|keytabextract]].
 
-> [!note] **See also** — Windows equiv [[Tools/Auth/Rubeus|Rubeus]]; Linux equiv [[Tools/AD/impacket-kerberos-scripts|impacket-kerberos-scripts]]; the methodology [[Services/Active Directory/Kerberos|Kerberos]]; macOS AD *enumeration* companion [[Tools/AD/Orchard|Orchard]]; run it from [[Tools/Command Shell/iTerm2|iTerm2]].
+> [!note] **See also** — Windows equiv [[Tools/Auth/Rubeus|Rubeus]]; Linux equiv [[Tools/AD/impacket-kerberos-scripts|impacket-kerberos-scripts]]; the methodology [[Services/Active Directory/Kerberos|Kerberos]]; macOS AD *enumeration* companion [[Tools/AD/Orchard|Orchard]]; run it from [[Tools/Command Shell/iTerm2|iTerm2]]; Windows/Linux PtT/roasting methodology [[Class notes/HTB Academy/CPTS v2 (claude)/Password Attacks|Password Attacks]].
 
 ---
 
 *Created: 2026-09-28*
-*Updated: 2026-09-28*
+*Updated: 2026-10-12*
 *Model: claude-opus-4-8*
