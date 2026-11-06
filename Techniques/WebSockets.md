@@ -347,6 +347,8 @@ Some reverse proxies (nginx, HAProxy) can be tricked into upgrading a non-WebSoc
 # or script it over a raw socket (send the Upgrade, then raw HTTP to /admin over the tunnel)
 ```
 
+> [!note] The same "proxy blindly tunnels an upgrade" class exists for **`Upgrade: h2c`** — there *is* a tool for that one ([[Tools/Web/h2csmuggler|h2csmuggler]]); the full desync family (CL.TE/TE.CL/CL.0/H2) is in [[Techniques/HTTP Request Smuggling|HTTP Request Smuggling]].
+
 ---
 
 ## Testing Methodology
@@ -434,5 +436,5 @@ window.WebSocket = function(url, ...a){ console.log('[WS]', url); return new _WS
 ---
 
 *Created: 2026-02-27*
-*Updated: 2026-09-26*
+*Updated: 2026-11-06*
 *Model: claude-opus-4-8*

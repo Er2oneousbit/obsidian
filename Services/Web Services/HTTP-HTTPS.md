@@ -227,6 +227,7 @@ openssl s_client -connect <target>:443 < /dev/null 2>/dev/null | openssl x509 -n
 | `X-Frame-Options` missing | Clickjacking |
 | `robots.txt` with sensitive paths | Reveals hidden endpoints |
 | phpinfo.php exposed | Full PHP config disclosure |
+| Multi-hop proxy chain that disagrees on `Content-Length` vs `Transfer-Encoding` (or downgrades HTTP/2 → HTTP/1.1) | Request smuggling — front-end ACL bypass, capture of other users' requests ([[Techniques/HTTP Request Smuggling\|HTTP Request Smuggling]]) |
 
 ---
 
@@ -245,8 +246,11 @@ openssl s_client -connect <target>:443 < /dev/null 2>/dev/null | openssl x509 -n
 | Verb tamper bypass | `curl -X HEAD http://host/admin -i` |
 | SSL cert | `openssl s_client -connect host:443 < /dev/null` |
 
+
+> [!note] **See also** — [[Techniques/HTTP Request Smuggling|HTTP Request Smuggling]] — CL/TE desync between the proxy and the web server; sweep endpoints with [[Tools/Web/smuggler|smuggler]], confirm in Burp.
+
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-24*
+*Updated: 2026-11-06*
 *Model: claude-opus-4-8*

@@ -33,6 +33,7 @@ Notes here follow the [[Class notes/HTB Academy/Notes|CWES/CPTS note skeleton]] 
 - [[Techniques/Deserialization|Deserialization]] — object-injection → RCE gadget chains (Java / PHP / Python / Ruby / .NET).
 - [[Techniques/NoSQL Injection|NoSQL Injection]] — operator injection, auth bypass, blind extraction (Mongo et al.).
 - [[Techniques/LDAP Injection|LDAP Injection]] — filter injection → auth bypass, attribute enumeration, blind extraction.
+- [[Techniques/HTTP Request Smuggling|HTTP Request Smuggling]] — CL.TE/TE.CL/TE.TE, CL.0 & 0.CL, H2 downgrade, h2c, client-side desync; ACL bypass / request capture.
 - [[Techniques/WebSockets|WebSockets]] — CSWSH, message tampering, auth gaps over `ws://`.
 - [[Techniques/Non-PHP Web App Attacks|Non-PHP Web App Attacks]] — LFI→RCE / injection chains on non-PHP stacks (SSTI, deserialization).
 
@@ -47,5 +48,5 @@ Notes here follow the [[Class notes/HTB Academy/Notes|CWES/CPTS note skeleton]] 
 ---
 
 *Created: 2026-08-28*
-*Updated: 2026-10-08*
+*Updated: 2026-11-06*
 *Model: claude-opus-5*

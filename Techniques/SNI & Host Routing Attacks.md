@@ -255,7 +255,7 @@ curl -sk https://target.com/ -H 'Host: target.com' -H 'Host: internal.local'
 | `Host:` an internal name | Edge forwards by IP; origin routes by `Host` and has the vhost configured |
 | `X-Forwarded-Host` / `Forwarded` | App builds URLs or routes from the forwarded value, trusting the proxy |
 | Absolute URI in the request line | Proxy and origin disagree on which of URI/`Host` is authoritative |
-| Duplicate `Host` headers | Front and back end pick different occurrences — same desync class as request smuggling |
+| Duplicate `Host` headers | Front and back end pick different occurrences — same desync class as [[Techniques/HTTP Request Smuggling|request smuggling]] |
 | `Host: localhost` / `127.0.0.1` | Reaches admin interfaces that are "bound to localhost only" from the origin's perspective |
 
 - **Password-reset poisoning** and emailed-link hijacking: [[Class notes/HTB Academy/CWES Claude/Broken Auth|Broken Auth]].
@@ -299,5 +299,5 @@ curl -sk https://target.com/ -H 'Host: target.com' -H 'Host: internal.local'
 ---
 
 *Created: 2026-10-08*
-*Updated: 2026-10-11*
+*Updated: 2026-11-06*
 *Model: claude-opus-5*
