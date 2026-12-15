@@ -334,8 +334,11 @@ process.env.HOME
 process.env.PATH
 ```
 
+
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — drive a real browser from Python (same API as the Node `playwright` package) to test what this JS actually does at runtime.
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
+*Updated: 2026-12-15*
 *Model: claude-sonnet-4-6*

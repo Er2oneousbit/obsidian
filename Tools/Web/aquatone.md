@@ -115,10 +115,10 @@ firefox ./aquatone/aquatone_report.html
 ```
 
 
-> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] (CPTS v2).
+> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] (CPTS v2). [[Tools/Web/Playwright|Playwright]] — scriptable alternative (`sweep.py`) that can screenshot **authenticated** pages (`storage_state`) and log the sweep through Burp.
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-07-31*
+*Updated: 2026-12-15*
 *Model: claude-opus-5*

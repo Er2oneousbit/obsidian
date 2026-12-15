@@ -36,3 +36,6 @@
 - ✅ Carefully allow framing only where needed (e.g., widgets) with domain whitelisting.  
 - ✅ Regularly test sensitive actions (like account changes or payments) for frame injection.  
 
+---
+
+> [!tip] **Automated check + evidence:** [[Tools/Web/Playwright|Playwright]] → `framecheck.py` frames each URL from a real cross-origin PoC page and screenshots the frameable ones (correctly treats `X-Frame-Options` and `frame-ancestors` blocks as blocked).

@@ -289,6 +289,7 @@ cat /proc/$(pgrep -f mcp)/environ | tr '\0' '\n' | grep -i "key\|token\|secret\|
 | Git | `@modelcontextprotocol/server-git` | Local repo access, commit history, secrets in history |
 | PostgreSQL/SQLite | `mcp-server-postgres` etc | DB credentials in config, SQL injection via query tool |
 | Browser/Puppeteer | `@modelcontextprotocol/server-puppeteer` | SSRF via browser, credential theft from browser session |
+| Browser/Playwright | `@playwright/mcp` (also `playwright mcp` in the Python/Node CLI) | Same as Puppeteer — navigates internal URLs (SSRF), acts inside logged-in sessions, reads page content/tokens |
 | AWS | Various | IAM credentials in env, full AWS API access |
 | Slack | `mcp-server-slack` | Bot token → read all messages, DM exfil |
 | Google Drive | `mcp-server-gdrive` | OAuth token → all Drive files |
@@ -546,8 +547,11 @@ curl -s http://<target>:6277/ -i | head
 | Find servers on net | `nmap -sV -p 3000,8000,8080,3100 <subnet>/24 --open` |
 | Check client CVEs | `npm ls -g mcp-remote @modelcontextprotocol/inspector` |
 
+
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — ships its own MCP server (`playwright mcp`); same browser-session attack surface as the Puppeteer row.
+
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-25*
+*Updated: 2026-12-15*
 *Model: claude-opus-4-8*

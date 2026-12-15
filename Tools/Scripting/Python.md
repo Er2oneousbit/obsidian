@@ -369,8 +369,11 @@ python3 -c "import hashlib; print(hashlib.md5(b'password').hexdigest())"
 python3 -c "import socket; [print(p) for p in range(1,1025) if not socket.socket().connect_ex(('10.10.10.10',p))]"
 ```
 
+
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — when `requests` isn't enough (JS-rendered pages, SPA API discovery, XSS execution checks, scripted logins via `storage_state`).
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
+*Updated: 2026-12-15*
 *Model: claude-sonnet-4-6*

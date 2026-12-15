@@ -120,7 +120,7 @@ Reference: [OWASP Top 10](https://owasp.org/www-project-top-10/)
 - DirBuster/Gobuster (directory enumeration)
 - WPScan (WordPress scanning)
 - Nuclei (vulnerability scanner)
-- Custom scripts (Python requests, Selenium)
+- Custom scripts (Python requests; browser automation with [[Tools/Web/Playwright|Playwright]] — XSS execution checks, SPA endpoint mapping, authenticated screenshots)
 
 ## Testing Methodology
 

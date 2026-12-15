@@ -24,6 +24,7 @@ Web app fails to sanitize user input, allowing injection of JavaScript that exec
 | [[Tools/Web/Burpsuite\|Burp Suite]] | Intercept, test, and automate XSS discovery (+ DOM Invader) |
 | [[Tools/Web/BeEF\|BeEF]] | Browser exploitation framework — post-XSS browser control |
 | [[Tools/Scanning/ffuf\|ffuf]] | Fuzz parameters and payload lists |
+| [[Tools/Web/Playwright\|Playwright]] | Confirm payloads **execute** in real Chromium (dialog/console hooks) — `xss_confirm.py` |
 
 ---
 
@@ -1045,5 +1046,5 @@ Understanding defenses helps you spot gaps:
 ---
 
 *Created: 2026-02-27*
-*Updated: 2026-10-08*
+*Updated: 2026-12-15*
 *Model: claude-opus-5-5*

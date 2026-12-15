@@ -224,7 +224,7 @@ openssl s_client -connect <target>:443 < /dev/null 2>/dev/null | openssl x509 -n
 | Backup files (`.bak`, `.old`, `.zip`) | Source and credential exposure |
 | Default credentials | Immediate admin access |
 | HTTP not redirecting to HTTPS | Credential sniffing |
-| `X-Frame-Options` missing | Clickjacking |
+| `X-Frame-Options` missing | Clickjacking — confirm + screenshot with [[Tools/Web/Playwright\|Playwright]] `framecheck.py` |
 | `robots.txt` with sensitive paths | Reveals hidden endpoints |
 | phpinfo.php exposed | Full PHP config disclosure |
 | Multi-hop proxy chain that disagrees on `Content-Length` vs `Transfer-Encoding` (or downgrades HTTP/2 → HTTP/1.1) | Request smuggling — front-end ACL bypass, capture of other users' requests ([[Techniques/HTTP Request Smuggling\|HTTP Request Smuggling]]) |
@@ -252,5 +252,5 @@ openssl s_client -connect <target>:443 < /dev/null 2>/dev/null | openssl x509 -n
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-11-06*
+*Updated: 2026-12-15*
 *Model: claude-opus-4-8*
