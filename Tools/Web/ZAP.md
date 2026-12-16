@@ -231,8 +231,11 @@ Report → Generate Report
 | CI/CD integration | Strong (Docker) | Limited | Moderate |
 | Extensions | Growing | Extensive | Extensive |
 
+
+> [!note] **See also** — [[Tools/Web/mitmproxy|mitmproxy]] — scriptable (Python add-on) proxy for traffic rewriting and non-browser clients; [[Techniques/Browser-Driven Testing|Browser-Driven Testing]].
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
+*Updated: 2026-12-15*
 *Model: claude-sonnet-4-6*

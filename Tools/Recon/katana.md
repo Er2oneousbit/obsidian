@@ -41,10 +41,10 @@ katana -u https://<TARGET> -jc -silent | httpx -silent -mc 200 | tee live.txt
 
 > [!warning] Headless mode launches a browser per target and executes attacker-reachable JavaScript on your machine. Keep the scope filter (`-fs fqdn`) on so a stray link doesn't send you crawling third-party sites that aren't in scope.
 
-> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Fuzzing|Fuzzing]] — crawling and JS endpoint extraction when directory brute-forcing comes up empty; [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] — attack-surface mapping.
+> [!note] **See also** — [[Techniques/Browser-Driven Testing|Browser-Driven Testing]] — where headless crawling fits alongside Playwright/mitmproxy/gowitness; [[Class notes/HTB Academy/CPTS v2 (claude)/Fuzzing|Fuzzing]] — crawling and JS endpoint extraction when directory brute-forcing comes up empty; [[Class notes/HTB Academy/CPTS v2 (claude)/Info Gathering|Info Gathering]] — attack-surface mapping.
 
 ---
 
 *Created: 2026-07-30*
-*Updated: 2026-07-30*
+*Updated: 2026-12-15*
 *Model: claude-opus-5*

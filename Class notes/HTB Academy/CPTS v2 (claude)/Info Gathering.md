@@ -468,6 +468,8 @@ eyewitness --web --single https://example.com
 
 ### gowitness — screenshot + report (aquatone's successor)
 
+Full flag/report reference: [[Tools/Web/gowitness|gowitness]]. Browser-tool workflow: [[Techniques/Browser-Driven Testing|Browser-Driven Testing]].
+
 ```bash
 # aquatone has been ARCHIVED since 2022 and breaks against current Chrome; gowitness is maintained
 gowitness scan file -f urls.txt --write-db          # then: gowitness report server  (browse the results)
@@ -840,5 +842,5 @@ Active
 ---
 
 *Created: 2026-02-27*
-*Updated: 2026-10-11*
+*Updated: 2026-12-15*
 *Model: claude-opus-5-5*

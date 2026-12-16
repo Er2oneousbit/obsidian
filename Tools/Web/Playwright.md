@@ -365,7 +365,7 @@ ctx.tracing.stop(path="finding-H3-trace.zip")
 | Rendered screenshot | `playwright screenshot --full-page URL out.png` |
 | Evidence trace | `ctx.tracing.start(screenshots=True, snapshots=True)` → `stop(path=...)` → `show-trace` |
 
-> [!note] **See also:** [[Tools/Scripting/Python|Python]] (scripting basics), [[Tools/Web/Burpsuite|Burp Suite]] (proxy target), [[Class notes/HTB Academy/CPTS v2 (claude)/Cross-Site Scripting (XSS)|Cross-Site Scripting (XSS)]], [[Sr Tester Role/Topics/Clickjacking|Clickjacking]], [[Tools/Web/eyewitness|EyeWitness]] / [[Tools/Web/aquatone|aquatone]] (screenshot sweeps), [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]] (endpoints mapped from SPA traffic), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (`playwright mcp`), [[Methdocs/Claude/WEB-00-Overview|Web methodology]].
+> [!note] **See also:** [[Techniques/Browser-Driven Testing|Browser-Driven Testing]] (which browser tool when, chaining, CDP attach), [[Tools/Web/mitmproxy|mitmproxy]] (script the traffic: `proxy=` into an add-on), [[Tools/Web/gowitness|gowitness]] (screenshot sweeps at scale), [[Tools/Scripting/Python|Python]] (scripting basics), [[Tools/Web/Burpsuite|Burp Suite]] (proxy target), [[Class notes/HTB Academy/CPTS v2 (claude)/Cross-Site Scripting (XSS)|Cross-Site Scripting (XSS)]], [[Sr Tester Role/Topics/Clickjacking|Clickjacking]], [[Tools/Web/eyewitness|EyeWitness]] / [[Tools/Web/aquatone|aquatone]] (screenshot sweeps), [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]] (endpoints mapped from SPA traffic), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (`playwright mcp`), [[Methdocs/Claude/WEB-00-Overview|Web methodology]].
 
 ---
 

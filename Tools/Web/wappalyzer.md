@@ -120,8 +120,11 @@ joomscan -u http://target.com           # Joomla
 | Analytics | Google Analytics, Hotjar, Mixpanel |
 | Databases | MySQL, PostgreSQL, MongoDB (via error disclosure) |
 
+
+> [!note] **See also** — [[Tools/Web/gowitness|gowitness]] — records Wappalyzer-style `technologies` for every screenshotted host (`jq -r '.technologies[]?.value' gowitness.jsonl`).
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
+*Updated: 2026-12-15*
 *Model: claude-sonnet-4-6*
