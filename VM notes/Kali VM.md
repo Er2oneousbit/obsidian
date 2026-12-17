@@ -2,8 +2,9 @@ Display IP in taskbar
 - [GitHub - NICKCHEESE/Kali-Toolbar-IP: My solution to adding IP addresses to Kali Linux toolbar (xfce) for maximum convenience](https://github.com/NICKCHEESE/Kali-Toolbar-IP)
 
 API class setup
-sudo apt install git docker-compose arjun golang-go
-pip3 install mitmproxy2swagger termcolor cprint pycryptodomex requests
+sudo apt install git docker-compose arjun golang-go pipx python3-termcolor python3-pycryptodome python3-requests python3-ratelimit
+pipx install mitmproxy2swagger
+(no pip3 on Kali — PEP 668 blocks it, and --user installs shadow system libs. The python3-* debs are jwt_tool's deps, since it runs on system python: Kali's python3-pycryptodome provides the `Cryptodome` module it imports, and its `cprint` comes from termcolor, so the `cprint` pip package isn't needed.)
 
 Install Burpsuite + jython + cert
 Install burp extensions autorize

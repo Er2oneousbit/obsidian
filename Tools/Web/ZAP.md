@@ -232,10 +232,10 @@ Report → Generate Report
 | Extensions | Growing | Extensive | Extensive |
 
 
-> [!note] **See also** — [[Tools/Web/mitmproxy|mitmproxy]] — scriptable (Python add-on) proxy for traffic rewriting and non-browser clients; [[Techniques/Browser-Driven Testing|Browser-Driven Testing]].
+> [!note] **See also** — [[Tools/Web/ZAP MCP|ZAP MCP]] — drive ZAP's spider/active scan/alerts/reports from Claude Code (MCP Integration add-on, alpha); [[Tools/Web/mitmproxy|mitmproxy]] — scriptable (Python add-on) proxy for traffic rewriting and non-browser clients; [[Techniques/Browser-Driven Testing|Browser-Driven Testing]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-12-15*
+*Updated: 2026-12-17*
 *Model: claude-sonnet-4-6*

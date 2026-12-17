@@ -15,6 +15,7 @@ How to use **real browsers as testing tools**: when a browser engine is the only
 | [[Tools/Web/Playwright\|Playwright]] | **Script a browser**: logins, clicking through SPAs, XSS execution checks, clickjacking PoCs, screenshots/HAR/traces, CDP attach |
 | [[Tools/Web/mitmproxy\|mitmproxy]] | **Script the traffic**: add-ons that tag, re-sign or tamper; flow capture → OpenAPI (`mitmproxy2swagger`) |
 | [[Tools/Web/Burpsuite\|Burp Suite]] | Manual work on what the scripts surfaced. Its embedded Chromium + **DOM Invader** for DOM sources and sinks |
+| [[Tools/Web/Burp MCP\|Burp MCP]] | Hand Burp's history/Repeater/Collaborator to Claude Code (Pro native server adds Burp's browser + scans) |
 | [[Tools/Web/gowitness\|gowitness]] | **Visual triage at scale**: Nmap/Nessus/CIDR → screenshots + DB + UI |
 | [[Tools/Recon/katana\|katana]] | Headless crawling (`-headless -jc`) to find routes and JS-built endpoints |
 | [[Tools/Web/eyewitness\|EyeWitness]] / [[Tools/Web/aquatone\|aquatone]] | Older screenshot sweepers (prefer gowitness) |
@@ -232,5 +233,5 @@ All of these hold client data and session material. Redact before they go into a
 ---
 
 *Created: 2026-12-15*
-*Updated: 2026-12-15*
+*Updated: 2026-12-17*
 *Model: claude-opus-5-5*

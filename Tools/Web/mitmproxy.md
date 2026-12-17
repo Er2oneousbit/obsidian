@@ -197,10 +197,10 @@ Script the browser with [[Tools/Web/Playwright|Playwright]], change traffic in a
 | Flows → OpenAPI | `mitmproxy2swagger -i flows.mitm -o spec.yml -p URL -f flow` (2 passes) |
 | CA location | `~/.mitmproxy/mitmproxy-ca-cert.pem` (or `--set confdir=`) · http://mitm.it |
 
-> [!note] **See also:** [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Tools/Web/Playwright|Playwright]], [[Tools/Web/Burpsuite|Burp Suite]], [[Tools/Web/ZAP|ZAP]], [[Methdocs/Claude/THICK-00-Overview|Thick-client methodology]] (proxying non-browser clients).
+> [!note] **See also:** [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Tools/Web/Playwright|Playwright]], [[Tools/Web/Burpsuite|Burp Suite]], [[Tools/Web/Burp MCP|Burp MCP]] (let Claude Code read and replay what you proxied), [[Tools/Web/ZAP|ZAP]], [[Methdocs/Claude/THICK-00-Overview|Thick-client methodology]] (proxying non-browser clients).
 
 ---
 
 *Created: 2026-12-15*
-*Updated: 2026-12-15*
+*Updated: 2026-12-17*
 *Model: claude-opus-5-5*

@@ -548,10 +548,10 @@ curl -s http://<target>:6277/ -i | head
 | Check client CVEs | `npm ls -g mcp-remote @modelcontextprotocol/inspector` |
 
 
-> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — ships its own MCP server (`playwright mcp`); same browser-session attack surface as the Puppeteer row.
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — ships its own MCP server (`playwright mcp`); same browser-session attack surface as the Puppeteer row. [[Tools/Web/Burp MCP|Burp MCP]] — Burp as an MCP server for Claude Code. Its extension is a worked example of defending an unauthenticated local MCP: loopback bind plus Host/Origin/User-Agent checks against DNS rebinding. [[Tools/Web/ZAP MCP|ZAP MCP]] — ZAP as an MCP server, and its `mcp-import` job / `zaproxy/action-mcp-scan` Action **scan other MCP servers** (passive/active/fuzz over `tools/call`, `resources/read` and `prompts/get`). Contrast its auth model with Burp's: a raw key in `Authorization`, no Host/Origin check, CORS `*`.
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-12-15*
+*Updated: 2026-12-17*
 *Model: claude-opus-4-8*
