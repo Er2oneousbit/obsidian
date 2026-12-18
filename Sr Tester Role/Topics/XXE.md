@@ -20,3 +20,5 @@
   ```xml
   &lt;!DOCTYPE foo [ &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt; ]&gt;  
   &lt;root&gt;&amp;xxe;&lt;/root&gt;
+
+> [!note] **See also:** [[Class notes/HTB Academy/CPTS v2 (claude)/Web Attacks|Web Attacks]] — hands-on XXE payloads, verified per parser (Java vs libxml2), blind/OOB, XInclude, `expect://` RCE.

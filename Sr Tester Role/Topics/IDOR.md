@@ -37,3 +37,5 @@
 - ✅ Add IDOR scenarios into automated tests and security reviews  
 
 ---
+
+> [!note] **See also:** [[Class notes/HTB Academy/CPTS v2 (claude)/Web Attacks|Web Attacks]] — hands-on IDOR: encoded/hashed/UUIDv1 references, mass enumeration, Autorize at scale, bypass variations, reset-token chain.

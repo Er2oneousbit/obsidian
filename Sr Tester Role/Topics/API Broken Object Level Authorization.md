@@ -46,3 +46,5 @@
 ---
 
 > 📚 **Protocol reference** — *why* BOLA is endemic: [[Standards & Protocols/REST|REST]] provides no built-in authorization and object IDs are client-supplied, so every endpoint must re-check ownership. Same absence in [[Standards & Protocols/SOAP|SOAP]].
+
+> [!note] **See also:** [[Class notes/HTB Academy/CPTS v2 (claude)/Web Attacks|Web Attacks]] — hands-on IDOR/BOLA testing: Autorize workflow and ID-swap bypass variations.

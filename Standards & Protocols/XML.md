@@ -64,6 +64,7 @@ The design deliberately lets a document *direct* the parser — declare entities
 
 ## Attacked by
 
+- [[Class notes/HTB Academy/CPTS v2 (claude)/Web Attacks|Web Attacks]] — the hands-on XXE note: reflected / CDATA / error-based / local-DTD / XInclude / blind OOB, Java vs libxml2 behaviour (lab-checked), SVG & Office-file vectors, `expect://` RCE.
 - [[Sr Tester Role/Topics/XXE|XXE]] — the entity mechanism in anger: file read, SSRF, blind/OOB via parameter entities + hosted DTD, Billion Laughs.
 - [[Class notes/HTB Academy/CWES Claude/Server-Side Attacks|Server-Side Attacks]] — **XSLT Injection** (XML→output transforms; `document()` for SSRF/LFI) and SSRF that overlaps XXE.
 - [[SAML]] — signed-XML assertions are where XML's weaknesses become auth bypasses: **XSW** and **XXE-in-assertion**.
@@ -77,5 +78,5 @@ The design deliberately lets a document *direct* the parser — declare entities
 [[SOAP]] (XML envelopes on the wire — every SOAP body is XML, so XXE applies directly), [[SAML]] (the signed-XML standard built directly on this), [[JSON]] / [[OAuth-OIDC]] / [[JWT]] (the JSON-era format & auth standards that largely displaced XML/SOAP)  ·  Index: [[_Standards & Protocols]]
 
 *Created: 2026-07-31*
-*Updated: 2026-09-26*
+*Updated: 2026-12-18*
 *Model: claude-opus-4-8*
