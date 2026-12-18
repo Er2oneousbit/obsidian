@@ -51,6 +51,8 @@ No standard port. Common defaults:
 | [[Tools/File Transfer/cURL\|cURL]] | Drive the JSON-RPC wire directly — `initialize`, `tools/list`, `tools/call` over POST |
 | [[Tools/Scanning/NMAP\|nmap]] | Find MCP servers on non-standard ports (no fixed port) |
 | [[Tools/Scanning/nuclei\|nuclei]] | Templated detection of exposed MCP/SSE endpoints across a range |
+| [[Tools/Web/MCP Server Scanner\|MCP Server Scanner]] | Burp BApp: connects as a client, then scans every tool/resource/prompt for injection, traversal, SSRF, auth, session and OAuth flaws; Check access compares users (scanning is Pro; Community gets the Send-to-Repeater harness) |
+| [[Tools/Web/ZAP MCP Scanning\|ZAP mcp-import]] | Free: imports every tool/resource/prompt into ZAP for its active scanner, and runs in CI via `zaproxy/action-mcp-scan`. Calls every tool on import; add the Path Traversal rule yourself |
 
 > Ecosystem tooling: **MCP Inspector** (`npx @modelcontextprotocol/inspector`) — official debug client to browse tools/resources (⚠ itself had **CVE-2025-49596** RCE < 0.14.1); **mcp-scan** (Invariant Labs) — audits servers for tool-poisoning / prompt-injection. Both are quicker than raw curl for enumerating a live server you're allowed to test.
 
@@ -548,10 +550,10 @@ curl -s http://<target>:6277/ -i | head
 | Check client CVEs | `npm ls -g mcp-remote @modelcontextprotocol/inspector` |
 
 
-> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — ships its own MCP server (`playwright mcp`); same browser-session attack surface as the Puppeteer row. [[Tools/Web/Burp MCP|Burp MCP]] — Burp as an MCP server for Claude Code. Its extension is a worked example of defending an unauthenticated local MCP: loopback bind plus Host/Origin/User-Agent checks against DNS rebinding. [[Tools/Web/ZAP MCP|ZAP MCP]] — ZAP as an MCP server, and its `mcp-import` job / `zaproxy/action-mcp-scan` Action **scan other MCP servers** (passive/active/fuzz over `tools/call`, `resources/read` and `prompts/get`). Contrast its auth model with Burp's: a raw key in `Authorization`, no Host/Origin check, CORS `*`.
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] — ships its own MCP server (`playwright mcp`); same browser-session attack surface as the Puppeteer row. [[Tools/Web/Burp MCP|Burp MCP]] — Burp as an MCP server for Claude Code. Its extension is a worked example of defending an unauthenticated local MCP: loopback bind plus Host/Origin/User-Agent checks against DNS rebinding. [[Tools/Web/ZAP MCP|ZAP MCP]] — ZAP as an MCP server, and its `mcp-import` job / `zaproxy/action-mcp-scan` Action **scan other MCP servers** (passive/active/fuzz over `tools/call`, `resources/read` and `prompts/get`). Contrast its auth model with Burp's: a raw key in `Authorization`, no Host/Origin check, CORS `*`. [[Tools/Web/MCP Server Scanner|MCP Server Scanner]] — Burp's dedicated BApp for attacking MCP servers; its bundled `test-server/` is a 53-flaw practice target for every section of this note.
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-12-17*
+*Updated: 2026-12-18*
 *Model: claude-opus-4-8*

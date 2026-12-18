@@ -255,10 +255,10 @@ Treat these as normal third-party code: read them before loading into Burp next 
 | Stdio-only client | `<burp-java> -jar mcp-proxy-all.jar --sse-url http://127.0.0.1:9876` (the extension's installer extracts the jar) |
 | Remove | `claude mcp remove burp -s user` |
 
-> [!note] **See also:** [[Tools/Web/Burpsuite|Burp Suite]] (the platform itself), [[Tools/Web/ZAP MCP|ZAP MCP]] (the scan-centric counterpart: spider/active scan/alerts over MCP, no approval prompts), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (protocol, transports, and attacking MCP servers; this is the defensive flip side), [[Tools/Custom Scripts/MCPs/Remote Claude/README|Remote Claude]] (our own MCP server bridging Claude Code to SSH targets), [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Tools/Web/Playwright|Playwright]] (its own `playwright mcp` server for browser-side agent work), [[Tools/Web/mitmproxy|mitmproxy]], [[Sr Tester Role/Topics/AI Prompt Injection|AI Prompt Injection]], [[Methdocs/Claude/AI LLM/AI-LLM-00-Overview|AI LLM methodology]].
+> [!note] **See also:** [[Tools/Web/Burpsuite|Burp Suite]] (the platform itself), [[Tools/Web/ZAP MCP|ZAP MCP]] (the scan-centric counterpart: spider/active scan/alerts over MCP, no approval prompts), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (protocol, transports, and attacking MCP servers; this is the defensive flip side), [[Tools/Custom Scripts/MCPs/Remote Claude/README|Remote Claude]] (our own MCP server bridging Claude Code to SSH targets), [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Tools/Web/Playwright|Playwright]] (its own `playwright mcp` server for browser-side agent work), [[Tools/Web/mitmproxy|mitmproxy]], [[Sr Tester Role/Topics/AI Prompt Injection|AI Prompt Injection]], [[Methdocs/Claude/AI LLM/AI-LLM-00-Overview|AI LLM methodology]]. Not to be confused with [[Tools/Web/MCP Server Scanner|MCP Server Scanner]], a different BApp that *attacks* MCP servers instead of letting an agent drive Burp.
 
 ---
 
 *Created: 2026-12-17*
-*Updated: 2026-12-17*
+*Updated: 2026-12-18*
 *Model: claude-opus-5-5*

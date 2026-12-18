@@ -15,7 +15,7 @@ There is **no "send this request" tool**. That is the opposite emphasis to [[Too
 - **Lab run:** ZAP 2.17.1 daemon (tarball, then Kali's `zaproxy` package) with the 0.5.0 add-on, against a local `http.server` and then **OWASP Juice Shop** on 127.0.0.1:18002. The full workflow ran over MCP: context → spider → AJAX spider → passive → active scan → alert → raw evidence → report (§6).
 - **Server behaviour, probed with curl:** auth, TLS and transport, the tool, resource and prompt lists, and a spider run, an alerts read and report generation all driven over MCP.
 - **Claude Code 2.1.258:** connected over both HTTPS and HTTP.
-- **Not tested:** the `mcp-import`/GitHub Action scanning direction (docs only) and the LLM Support add-on.
+- **Not tested:** the LLM Support add-on. (The `mcp-import` scanning direction is tested in [[Tools/Web/ZAP MCP Scanning|ZAP MCP Scanning]].)
 
 ```bash
 # ZAP running with the add-on: Options → MCP Integration → Enable MCP Server, copy the key
@@ -171,16 +171,7 @@ Target: `docker run -d -p 127.0.0.1:18002:3000 bkimminich/juice-shop`. Every ste
 
 ## 7. The other direction: ZAP scanning MCP servers
 
-The same add-on can **import an MCP server as a target**, so the passive scanner, active scanner and fuzzer then work its `tools/call`, `resources/read` and `prompts/get`. In the GUI this is **Import → Import MCP Server**. For automation, use the `mcp-import` job, or the `zaproxy/action-mcp-scan` GitHub Action (v0.1.0). This direction belongs to attacking MCP; see [[Services/Web Services/MCP - Model Context Protocol|MCP]]. It is documented only, not tested here.
-
-```yaml
-- type: mcp-import
-  parameters:
-    serverUrl: https://mcp.target.htb/mcp
-    securityKey: "Bearer <token>"     # sent verbatim as Authorization; include "Bearer " yourself
-```
-
-> [!warning] Active-scanning an MCP server **calls its tools with fuzzed arguments**, and those calls can mutate data. Point it at a test deployment.
+The same add-on can **import an MCP server as a target** (**Import → Import MCP Server**, the `mcp-import` job, or the `zaproxy/action-mcp-scan` GitHub Action), so ZAP's scanners then work on its `tools/call`, `resources/read` and `prompts/get` requests. This is now lab-tested in its own note, [[Tools/Web/ZAP MCP Scanning|ZAP MCP Scanning]]. Two things from it matter most: **the import calls every tool once with no confirmation**, and **the Action's `API` policy has no Path Traversal rule**.
 
 ## 8. Data handling
 
@@ -216,7 +207,7 @@ The same rules as [[Tools/Web/Burp MCP#8. Data handling (client engagements)|Bur
 | `SELF_SIGNED_CERT_IN_CHAIN` | `NODE_EXTRA_CA_CERTS` not set when `claude` started |
 | Status "not found" | Pass the full `scan_id` (`spider-0`), not `0` |
 
-> [!note] **See also:** [[Tools/Web/ZAP|ZAP]] (the platform), [[Tools/Web/Burp MCP|Burp MCP]] (the manual-testing counterpart, with the full Claude Code guardrail and data-handling write-up), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (protocol, plus attacking MCP servers), [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Sr Tester Role/Topics/AI Prompt Injection|AI Prompt Injection]].
+> [!note] **See also:** [[Tools/Web/ZAP|ZAP]] (the platform), [[Tools/Web/Burp MCP|Burp MCP]] (the manual-testing counterpart, with the full Claude Code guardrail and data-handling write-up), [[Services/Web Services/MCP - Model Context Protocol|MCP]] (protocol, plus attacking MCP servers), [[Techniques/Browser-Driven Testing|Browser-Driven Testing]], [[Sr Tester Role/Topics/AI Prompt Injection|AI Prompt Injection]], [[Tools/Web/MCP Server Scanner|MCP Server Scanner]] (Burp's dedicated MCP-server scanner BApp: deeper than `mcp-import`, with OAuth-flow and multi-user checks).
 
 ---
 
