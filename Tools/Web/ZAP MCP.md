@@ -89,7 +89,7 @@ claude mcp add --transport http -s user zap https://127.0.0.1:8282/mcp --header 
 **Simpler loopback-only option:** set `mcp.secureOnly=false` and use `http://127.0.0.1:8282/mcp` (verified: ✔ Connected). The key then crosses loopback in cleartext. That's acceptable on a single-user box and skips the CA step entirely.
 
 - **Scope:** `-s user` stores the key in `~/.claude.json`. `-s project` writes it into `.mcp.json`, which is easy to commit by accident, so avoid that for a real key.
-- **ZAP on the Windows host, Claude Code in Kali:** the bind is fixed to loopback, so tunnel it. From Windows run `ssh -N -R 127.0.0.1:8282:127.0.0.1:8282 kali@<kali-ip>` (start sshd on Kali first), then add `https://127.0.0.1:8282/mcp` on Kali. There's no Host check, so unlike Burp the port numbers don't have to match. This is the same pattern as [[Tools/Web/Burp MCP#4. Burp on the Windows host, Claude Code in the Kali VM|Burp MCP §4]]. It's derived from the source, not run end to end.
+- **ZAP on the Windows host, Claude Code in Kali:** the bind is fixed to loopback, so tunnel it. From Windows run `ssh -N -R 127.0.0.1:8282:127.0.0.1:8282 kali@<kali-ip>` (start sshd on Kali first), then add `https://127.0.0.1:8282/mcp` on Kali. There's no Host check, so unlike Burp the port numbers don't have to match. This is the same pattern as [[Tools/Web/Burp MCP#3. Burp on the Windows host, Claude Code in the Kali VM|Burp MCP §3]]. It's derived from the source, not run end to end.
 
 ## 4. What the agent gets
 
@@ -175,7 +175,7 @@ The same add-on can **import an MCP server as a target** (**Import → Import MC
 
 ## 8. Data handling
 
-The same rules as [[Tools/Web/Burp MCP#8. Data handling (client engagements)|Burp MCP §8]] apply:
+The same rules as [[Tools/Web/Burp MCP#6. Data handling (client engagements)|Burp MCP §6]] apply:
 - Alerts, history and bodies go to Claude's model provider.
 - Claude Code transcripts under `~/.claude/projects/` keep copies.
 - The SOW/RoE and the firm's AI policy decide whether this happens on client work at all.
