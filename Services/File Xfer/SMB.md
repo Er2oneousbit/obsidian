@@ -289,10 +289,10 @@ run
 
 ---
 
-> [!note] **See also** — Unix file-share siblings [[Services/File Xfer/NFS|NFS]] (the Linux equivalent; `no_root_squash`/UID-spoof privesc) and [[Services/File Xfer/Rsync|Rsync]] (daemon module read/write). Windows remote-exec/management siblings that share the RPC/DCOM transport: [[Services/Local System Management/RPC|RPC]], [[Services/Local System Management/WMI|WMI]], [[Services/Local System Management/WinRM|WinRM]]. Coerced/poisoned name resolution feeding relay comes from [[Services/Network Management/DNS|DNS]] (ADIDNS WPAD/wildcard) + [[Tools/Lateral Movement/responder|responder]]; the same coerced auth relays to [[Services/Network Management/LDAP|LDAP]] (RBCD/shadow creds) when SMB signing blocks the 445 target. Broadcast name-poisoning that captures the auth in the first place is [[Services/Network Management/NetBIOS|NetBIOS]] (NBNS/LLMNR → responder).
+> [!note] **See also** — Unix file-share siblings [[Services/File Xfer/NFS|NFS]] (the Linux equivalent; `no_root_squash`/UID-spoof privesc) and [[Services/File Xfer/Rsync|Rsync]] (daemon module read/write). Windows remote-exec/management siblings that share the RPC/DCOM transport: [[Services/Local System Management/RPC|RPC]], [[Services/Local System Management/WMI|WMI]], [[Services/Local System Management/WinRM|WinRM]]. Coerced/poisoned name resolution feeding relay comes from [[Services/Network Management/DNS|DNS]] (ADIDNS WPAD/wildcard) + [[Tools/Lateral Movement/responder|responder]]; the same coerced auth relays to [[Services/Network Management/LDAP|LDAP]] (RBCD/shadow creds) when SMB signing blocks the 445 target. Broadcast name-poisoning that captures the auth in the first place is [[Services/Network Management/NetBIOS|NetBIOS]] (NBNS/LLMNR → responder). Privilege escalation once you land via SMB (psexec/smbexec shell): [[Class notes/HTB Academy/CPTS v2 (claude)/Windows Priv Esc|Windows Priv Esc]].
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-23*
+*Updated: 2026-12-18*
 *Model: claude-opus-4-8*

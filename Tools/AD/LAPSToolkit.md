@@ -191,10 +191,10 @@ ldapsearch -x -H ldap://<dc-ip> -D 'DOMAIN\user' -w 'Password' \
 
 ---
 
-> [!note] **See also** — LAPSToolkit is a [[Tools/AD/PowerView|PowerView]] wrapper (import PowerView first). Confirm *who can read* a machine's LAPS password fast with the `ReadLAPSPassword` edge in [[Tools/AD/BloodHound|BloodHound]]. Reuse the recovered local-admin password with [[Tools/Lateral Movement/Evil WinRM|Evil WinRM]] / NetExec (see [[Services/Active Directory/ACL Abuse|ACL Abuse]] for how the read delegation is often granted).
+> [!note] **See also** — LAPSToolkit is a [[Tools/AD/PowerView|PowerView]] wrapper (import PowerView first). Confirm *who can read* a machine's LAPS password fast with the `ReadLAPSPassword` edge in [[Tools/AD/BloodHound|BloodHound]]. Reuse the recovered local-admin password with [[Tools/Lateral Movement/Evil WinRM|Evil WinRM]] / NetExec (see [[Services/Active Directory/ACL Abuse|ACL Abuse]] for how the read delegation is often granted). Where LAPS fits in host privilege escalation (and the Windows LAPS read paths): [[Class notes/HTB Academy/CPTS v2 (claude)/Windows Priv Esc|Windows Priv Esc]].
 
 ---
 
 *Created: 2026-03-06*
-*Updated: 2026-09-28*
+*Updated: 2026-12-18*
 *Model: claude-opus-4-8*

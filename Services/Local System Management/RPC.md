@@ -148,10 +148,10 @@ Service-control (MS-SCMR) and task-scheduler RPC back the impacket exec tools �
 
 ---
 
-> [!note] **See also** — MSRPC is the transport under [[Services/File Xfer/SMB|SMB]] (relay/exec), [[Services/Local System Management/WMI|WMI]] (DCOM exec), and [[Services/Local System Management/WinRM|WinRM]]; coercion feeds the SMB NTLM-relay chain; Linux Sun-RPC/portmapper fronts [[Services/File Xfer/NFS|NFS]].
+> [!note] **See also** — MSRPC is the transport under [[Services/File Xfer/SMB|SMB]] (relay/exec), [[Services/Local System Management/WMI|WMI]] (DCOM exec), and [[Services/Local System Management/WinRM|WinRM]]; coercion feeds the SMB NTLM-relay chain; Linux Sun-RPC/portmapper fronts [[Services/File Xfer/NFS|NFS]]. Local privilege escalation on the Windows hosts these channels reach: [[Class notes/HTB Academy/CPTS v2 (claude)/Windows Priv Esc|Windows Priv Esc]].
 
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-09-23*
+*Updated: 2026-12-18*
 *Model: claude-opus-4-8*
