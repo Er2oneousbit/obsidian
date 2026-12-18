@@ -74,7 +74,7 @@ Two things broke the first connection attempts. Both are fixed below.
 
 | Problem (verified) | Fix |
 |---|---|
-| `https://localhost:8282` → **ConnectionRefused** | ZAP listens on IPv4 only, and here `localhost` resolved to `::1`. On this VM that was a **corrupt `/etc/hosts`**: line 1 read `es127.0.0.1 localhost`, so the only valid `localhost` entry was the IPv6 one. A stock Kali resolves to 127.0.0.1 first. Check with `getent ahosts localhost`. Either way, **`127.0.0.1`** always works (ZAP's certificate covers it) |
+| `https://localhost:8282` → **ConnectionRefused** | ZAP listens on IPv4 only, and here `localhost` resolved to `::1`. On this VM that was a **corrupt `/etc/hosts`**: line 1 read `es127.0.0.1 localhost`, so the only valid `localhost` entry was the IPv6 one. On a healthy hosts file both `127.0.0.1` and `::1` are listed (`getent ahosts localhost` shows `::1` first, which is normal glibc ordering) and clients fall back to IPv4. Java even prefers it. So the check is `getent ahostsv4 localhost`: if it prints nothing, `/etc/hosts` is broken. Either way, **`127.0.0.1`** always works (ZAP's certificate covers it) |
 | `SELF_SIGNED_CERT_IN_CHAIN` | Claude Code is Node, so it ignores the OS trust store for this. Export ZAP's root CA and set **`NODE_EXTRA_CA_CERTS`** *before* launching `claude` (or VS Code). Node reads it only at startup |
 
 ```bash
@@ -210,7 +210,7 @@ The same rules as [[Tools/Web/Burp MCP#8. Data handling (client engagements)|Bur
 | Smoke test | `curl -s --cacert ~/zap_root_ca.pem -X POST https://127.0.0.1:8282/mcp -H "Authorization: <key>" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` |
 | 401 | The key is wrong, or you added `Bearer ` |
 | 403 "HTTPS required" | Secure Only is on and you used `http://` |
-| ConnectionRefused | `localhost` resolved to `::1` (check `getent ahosts localhost` / `/etc/hosts`); use `127.0.0.1` |
+| ConnectionRefused | `localhost` resolved to `::1` only: `getent ahostsv4 localhost` prints nothing means `/etc/hosts` lacks/garbles the `127.0.0.1 localhost` line; use `127.0.0.1` |
 | AJAX spider "100%" but no new URLs | Selenium/geckodriver failed; see `zap.log`. Fix `/etc/hosts` or `_JAVA_OPTIONS=-Djava.net.preferIPv4Stack=true` |
 | Evidence for an alert | `zap://alerts/<alertRef>` → `historyRef` number → `zap_get_history {id:"<n>"}` |
 | `SELF_SIGNED_CERT_IN_CHAIN` | `NODE_EXTRA_CA_CERTS` not set when `claude` started |
@@ -221,5 +221,5 @@ The same rules as [[Tools/Web/Burp MCP#8. Data handling (client engagements)|Bur
 ---
 
 *Created: 2026-12-17*
-*Updated: 2026-12-17*
+*Updated: 2026-12-18*
 *Model: claude-opus-5-5*
