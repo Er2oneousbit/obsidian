@@ -129,8 +129,10 @@ ls /tmp/exfil/
 
 > [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]] and [[Class notes/HTB Academy/CPTS v2 (claude)/Linux Priv Esc|Linux Priv Esc]] (deliver enum tools + catch exfil on one port) (CPTS v2).
 
+> [!note] **See also** — [[Exploits/Port scanner|Port scanner]]: staging a static nmap onto a pivot.
+
 ---
 
 *Created: 2026-03-06*
-*Updated: 2026-08-25*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

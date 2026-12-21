@@ -6,6 +6,8 @@
 
 Techniques for locating, deobfuscating, and analyzing obfuscated JavaScript — useful when hunting hidden functionality in web apps, analyzing malicious scripts, or reversing client-side logic. Pairs with [[API Attacks]], [[Web Fuzzing]].
 
+> [!note] **Lab-checked 2026-12-21** with a user-local Node 22 (no sudo — tarball from nodejs.org): javascript-obfuscator 5.x output → webcrack / synchrony; selfDefending + beautify; debugProtection override; source-map extraction; LinkFinder, SecretFinder, subjs, getJS; WABT + radare2 on a hand-built `.wasm`. Results are quoted inline.
+
 ---
 
 ## Tools
@@ -25,14 +27,15 @@ Techniques for locating, deobfuscating, and analyzing obfuscated JavaScript — 
 | [SecretFinder](https://github.com/m4ll0k/SecretFinder) | Scan JS for API keys, tokens, hardcoded creds — `git clone https://github.com/m4ll0k/SecretFinder` |
 | [subjs](https://github.com/lc/subjs) | Enumerate all JS file URLs from a target — `go install github.com/lc/subjs@latest` |
 | [getJS](https://github.com/003random/getJS) | Collect JS URLs via crawling — `go install github.com/003random/getJS/v2@latest` (**`/v2`** — the unversioned path installs the old release) |
-| `node` / `npm` | Run deobfuscated JS locally to verify behavior without hitting target — **not installed on Kali by default**: `sudo apt install nodejs npm` |
+| `node` / `npm` | Run deobfuscated JS locally to verify behavior without hitting target — **not installed on Kali by default**: `sudo apt install nodejs npm` (Kali ships Node 24), or untar an LTS from nodejs.org into your home dir — no root needed |
 | [webcrack](https://github.com/j4k0xb/webcrack) | Deobfuscate obfuscator.io, unminify, and unpack webpack/browserify bundles — `npm install -g webcrack@latest` |
-| [synchrony](https://github.com/relative/synchrony) | obfuscator.io-specific cleaner — `npm install --global deobfuscator` (**package is `deobfuscator`, command is `synchrony`**) |
+| [synchrony](https://github.com/relative/synchrony) | obfuscator.io-specific cleaner — `npm install --global deobfuscator` (**package is `deobfuscator`, command is `synchrony`**). Lags current obfuscator versions — see Step 4 |
 | [box-js](https://github.com/CapacitorSet/box-js) | Sandbox for *malicious* JS — analyse a dropper without running it for real — `npm install box-js --global` |
 | `base64` | CLI encode/decode |
 | `xxd` | Hex encode/decode |
 | `tr` | ROT13 encode/decode |
-| `wasm2wat` / `wasm-decompile` | WABT toolkit — disassemble `.wasm` binaries to WAT text format |
+| `wasm2wat` / `wasm-decompile` | WABT toolkit — `.wasm` → WAT text / pseudo-C. **`wasm-decompile` is gone from WABT ≥ 1.0.42** (incl. Kali's package) — use a 1.0.37 release for it |
+| [[Tools/Exploit Development/radare2\|radare2]] | `r2` disassembles WASM natively (installed on Kali) |
 | [Ghidra](https://ghidra-sre.org/) | NSA reverse engineering tool — imports WASM for deeper analysis |
 
 ---
@@ -66,20 +69,22 @@ Check HTML comments too — devs sometimes leave credentials or endpoint hints.
 Enumerate all JS files on a target before diving into analysis.
 
 ```bash
-# Collect JS file URLs via crawling
+# Collect JS file URLs via crawling (both lab-verified; go install puts them in ~/go/bin)
 echo "http://<target>" | subjs
 getJS -url http://<target> --complete        # v2 takes -url; --complete resolves relative paths
+katana -u http://<target> -jc -silent | grep -E '\.js(\?|$)'   # apt package; also follows JS-referenced routes
 
-# Fuzz for JS files with ffuf
-ffuf -w /usr/share/seclists/Discovery/Web-Content/raft-large-files.txt -u http://<target>/FUZZ -e .js -mc 200 -o js_files.txt
+# Fuzz for JS files with ffuf — a WORDS list + -e .js (raft-*-files.txt entries already carry extensions)
+ffuf -w /usr/share/seclists/Discovery/Web-Content/raft-large-words.txt -u http://<target>/FUZZ -e .js,.js.map -mc 200 -of csv -o js_files.csv
 
 # Pull all script src values from page source
 curl -s "http://<target>/" | grep -oP 'src="[^"]+\.js[^"]*"' | sed 's/src="//;s/"//'
 
-# Download and analyze all found JS files
+# Download and analyze all found JS files (keeps a url→file index so hits trace back to a URL)
+mkdir -p /tmp/js
 while read url; do
   fname=$(echo "$url" | md5sum | cut -d' ' -f1).js
-  curl -s "$url" -o "/tmp/js/$fname"
+  curl -s "$url" -o "/tmp/js/$fname" && echo "$fname $url" >> /tmp/js/index.txt
 done < js_urls.txt
 ```
 
@@ -135,7 +140,7 @@ It is not one transform but a stack of them, and knowing which are in play tells
 | `selfDefending` | Code detects reformatting and breaks itself | **Do not beautify first** — see below |
 | `debugProtection` | `debugger` statement loops that freeze DevTools | Strip statically, or "Never pause here" |
 
-> [!warning] **Do not pretty-print `selfDefending` code.** It fingerprints its own formatting (via `Function.prototype.toString`), so beautifying it makes it silently misbehave or bail — the opposite of Step 1. When you see `selfDefending`, go straight to a static deobfuscator, which removes the guard instead of tripping it.
+> [!warning] **Do not pretty-print `selfDefending` code.** It fingerprints its own formatting (via `Function.prototype.toString` and a catastrophic-backtracking regex like `(((.+)+)+)+$`), so beautifying it makes it misbehave. Lab: an obfuscated file that ran fine **hung forever** (`timeout` exit 124) after `js-beautify`. When you see `selfDefending`, go straight to a static deobfuscator.
 
 > [!note] `stringArrayRotate` is why "just grep the array for the flag" usually fails: the array's order at rest is not its order at runtime. Any reliable approach has to *run* the rotation IIFE (or let a tool that emulates it do the work).
 
@@ -181,12 +186,14 @@ box-js reports the URLs fetched, files dropped, and commands attempted without l
 
 ## Deobfuscation
 
+> [!important] **Pick the order by what you're looking at.** `_0x…` names + a string array (obfuscator.io) → jump to **Step 4 first**, then beautify its output. Plain minified or packed code → Steps 1-3 in order. Beautifying obfuscator.io output first can trip `selfDefending`.
+
 ### Step 1 — Beautify
 
 Format minified/packed code into readable structure first.
 
 - Browser: F12 → Debugger → click script → `{ }` (Pretty Print)
-- Online: [Beautifier.io](https://beautifier.io/) or [Prettier](https://prettier.io/playground/)
+- Online: [Beautifier.io](https://beautifier.io/) or [Prettier](https://prettier.io/playground/) — fine for CTF code; for a client's code use the local CLI instead (`npx js-beautify app.min.js > app.js`)
 
 ### Step 2 — Unpack
 
@@ -205,12 +212,13 @@ See the [[#Encoding / Decoding]] section below.
 Beautifying gets you readable *formatting*; it does nothing about string arrays or a flattened control flow. These tools work on the AST, so they resolve the array, inline the wrappers, constant-fold, and strip the guards — the step that turns `_0x1ec6[0x1a]` back into `"admin"`.
 
 ```bash
-sudo apt install nodejs npm          # neither is on Kali by default
+sudo apt install nodejs npm          # neither is on Kali by default (apt = Node 24)
+# no sudo? untar an LTS into ~ and put its bin/ first on PATH; set NPM_CONFIG_PREFIX=~/.npm-global for -g installs
 
 # webcrack — the general-purpose one: obfuscator.io + unminify + bundle unpacking
 npm install -g webcrack@latest
 webcrack obfuscated.js > clean.js
-webcrack bundle.js -o out-dir/       # splits a webpack/browserify bundle into its modules
+webcrack bundle.js -o out-dir/       # splits a webpack/browserify bundle into its modules (-f to overwrite)
 
 # synchrony — narrower, but often cleaner output on javascript-obfuscator specifically
 npm install --global deobfuscator    # NB: package name is 'deobfuscator'…
@@ -219,8 +227,8 @@ synchrony deobfuscate ./obfuscated.js   # …but the command is 'synchrony'
 
 | Tool | Best at | Watch out for |
 |---|---|---|
-| `webcrack` | obfuscator.io, minified code, **and unpacking webpack/browserify bundles** into per-module files | Depends on `isolated-vm`, which upstream advises against on **odd-numbered Node releases** (they break V8 ABI) — use an LTS (even) Node |
-| `synchrony` | javascript-obfuscator output specifically | Its README warns that artifacts from *old* javascript-obfuscator versions may not deobfuscate correctly — try an older synchrony or another tool rather than filing a bug |
+| `webcrack` | obfuscator.io, minified code, **and unpacking webpack/browserify bundles** into per-module files | Depends on the native `isolated-vm` module. Lab: installs on **Node 22 and 24** (prebuilt); on **Node 26** it tried to compile and **failed** — stay on 22/24 until isolated-vm catches up |
+| `synchrony` | older javascript-obfuscator output | Lab: against **javascript-obfuscator 5.12** output (string array + rotate + RC4/base64), synchrony's `.cleaned.js` was **broken** (`ReferenceError: a0_0x… is not defined`) and recovered none of the strings, while webcrack recovered them all. Treat it as a fallback for old samples |
 | [de4js](https://github.com/lelinhtinh/de4js) | One-stop browser UI for Packer / JSFuck / JJEncode / obfuscator.io | **Archived since 2021** — the hosted page still works, but expect gaps on modern output |
 
 ```bash
@@ -228,7 +236,16 @@ synchrony deobfuscate ./obfuscated.js   # …but the command is 'synchrony'
 node original.js > a.txt 2>&1 ; node clean.js > b.txt 2>&1 ; diff a.txt b.txt
 ```
 
-> [!tip] Order that actually works on obfuscator.io output: **(1)** run the static deobfuscator *first* (never beautify first — `selfDefending`), **(2)** beautify the result, **(3)** rename the remaining `_0x…` identifiers by hand as you work out what they do. Steps 1 and 2 are the reverse of the order the note's earlier steps imply, and it matters.
+> [!tip] Order that actually works on obfuscator.io output: **(1)** run the static deobfuscator *first* (never beautify first — `selfDefending`), **(2)** beautify the result, **(3)** rename the remaining `_0x…` identifiers by hand as you work out what they do.
+
+**What to expect (lab, javascript-obfuscator 5.12):**
+
+| Obfuscation options | webcrack result |
+|---|---|
+| string array + rotate + RC4 + 2 wrappers + control-flow flattening + split strings | **19 readable lines**; every string back; `node clean.js` output identical to the original |
+| all of the above + `selfDefending` + `debugProtection` + dead code + numbers-to-expressions | Strings fully recovered (`"/serial.php"`, the API key) and **no `debugger` left** — but the guard scaffolding stays and the cleaned file **no longer runs identically** |
+
+So the `diff` sanity check below is meaningful on lightly-protected code; on heavily-protected code, read the cleaned output for strings/endpoints/logic and don't expect it to re-run.
 
 > [!note] If the tools fail (custom or layered obfuscation), fall back to letting the script build its own strings and reading them out — put a breakpoint after the rotation IIFE, then dump the resolved array from the console: `copy(JSON.stringify(_0x1ec6))`.
 
@@ -243,10 +260,13 @@ node original.js > a.txt 2>&1 ; node clean.js > b.txt 2>&1 ; diff a.txt b.txt
 ```
 
 ```javascript
-// 4. Neuter the mechanism before the script runs (paste first, or in a pre-load override):
-//    debugProtection commonly re-arms itself through Function constructors and timers.
-const _F = Function;
-Function = function (...a) { return a.join('').includes('debugger') ? function () {} : _F(...a); };
+// 4. Neuter the mechanism before the script runs (paste first, or in a pre-load override).
+//    javascript-obfuscator builds its trap as (function(){}).constructor("debu"+"gger") — that goes through
+//    Function.prototype.constructor, so replacing the GLOBAL Function alone does NOT catch it (lab-verified).
+//    Patch the prototype's constructor (and the global, for direct Function("debugger") calls):
+const FP = Object.getPrototypeOf(function () {}), _C = FP.constructor;
+const safe = function (...a) { return a.join('').includes('debugger') ? function () {} : _C(...a); };
+FP.constructor = safe; Function = safe;
 setInterval = function () {};     // kills debugProtectionInterval's re-arm
 ```
 
@@ -278,16 +298,26 @@ curl -s -o /dev/null -w "%{http_code}" "http://<target>/secret.js.map"
 # Download and read it
 curl -s "http://<target>/secret.js.map" | python3 -m json.tool | grep -E '"sources"|"sourcesContent"'
 
-# Extract source files from map
-curl -s "http://<target>/secret.js.map" | python3 -c "
-import json, sys
-m = json.load(sys.stdin)
-for i, src in enumerate(m.get('sourcesContent', [])):
-    print(f'--- {m[\"sources\"][i]} ---')
-    print(src[:500])
-    print()
-"
+# Rebuild the original source TREE on disk (not just a preview)
+curl -s "http://<target>/secret.js.map" -o main.js.map
+python3 smx.py main.js.map ./recovered && find ./recovered -type f
 ```
+
+```python
+# smx.py MAPFILE OUTDIR — write every sourcesContent entry to OUTDIR/<original path>.
+# Strips webpack:// prefixes and refuses paths that would escape OUTDIR (maps are attacker-supplied input).
+import json, os, re, sys
+m = json.load(open(sys.argv[1])); out = os.path.realpath(sys.argv[2])
+for src, body in zip(m.get("sources", []), m.get("sourcesContent") or []):
+    if body is None: continue                                          # some entries omit content
+    rel = re.sub(r"^[a-z]+://+", "", src).lstrip("/")
+    dest = os.path.realpath(os.path.join(out, rel.replace("../", "")))
+    if not dest.startswith(out + os.sep): continue
+    os.makedirs(os.path.dirname(dest), exist_ok=True); open(dest, "w").write(body); print(dest)
+```
+Lab: a map with `webpack:///./src/api/client.js`, `./src/config.js`, a `null` entry and a `../../etc/evil.js` source wrote the two real files under `recovered/src/…` and skipped the other two. Then run LinkFinder/SecretFinder over `recovered/` — on the test tree they returned `/api/v1/auth/login` and the planted `google_api` key.
+
+> [!tip] No `.map` file but a `//# sourceMappingURL=data:application/json;base64,…` comment at the end of the JS? The map is **inline** — base64-decode that string and feed it to the same script.
 
 > [!tip]
 > Source maps are almost always present in dev/staging environments and accidentally left in production builds. Check before spending time on manual deobfuscation.
@@ -300,8 +330,10 @@ Quick analysis without downloading or decoding manually.
 // Paste obfuscated code in DevTools console (F12), inspect vars after run
 // Replace eval() with console.log() to print the unpacked string instead of executing it
 
-// Set breakpoint on eval — DevTools → Sources → Event Listener Breakpoints → Script → eval
-// Execution pauses before eval fires; inspect the argument
+// Catch whatever gets eval'd — wrap it so the string is logged first (direct eval inside the script becomes
+// indirect, which changes scope; fine for reading what is built, not for faithful execution):
+const _eval = window.eval; window.eval = function (s) { console.log('eval:', s); debugger; return _eval(s); };
+// (Chrome's Event Listener Breakpoints → Script only offers "Script First Statement" / CSP-violation, not eval)
 
 // Intercept fetch/XHR calls
 const _fetch = fetch;
@@ -491,16 +523,17 @@ xxd app.wasm | head   # magic bytes: 00 61 73 6d (asm)
 ### Disassemble with WABT
 
 ```bash
-# Install WABT
+# Install WABT (Kali: 1.0.42 — wasm2wat, wasm-objdump, wasm2c … but NO wasm-decompile)
 sudo apt install wabt
 
 # Convert binary WASM → WAT text format (readable S-expressions)
 wasm2wat app.wasm -o app.wat
-cat app.wat | grep -A5 "func"    # find function definitions
+grep -E 'export|\(func' app.wat     # exports + function headers
+wasm-objdump -x app.wasm            # sections, imports/exports, data segments at a glance
 
-# Decompile to pseudo-C (more readable than WAT)
-wasm-decompile app.wasm -o app.dcmp
-cat app.dcmp
+# Decompile to pseudo-C — removed from WABT 1.0.42; grab the 1.0.37 release just for this binary
+curl -sL https://github.com/WebAssembly/wabt/releases/download/1.0.37/wabt-1.0.37-ubuntu-20.04.tar.gz | tar xz
+./wabt-1.0.37/bin/wasm-decompile app.wasm -o app.dcmp && cat app.dcmp
 ```
 
 ### Browser DevTools
@@ -526,7 +559,7 @@ r2 -A app.wasm
 strings app.wasm | grep -iE "key|token|secret|pass|admin"
 ```
 
-> [!note] WASM functions are exported by name when compiled with debug symbols — `wasm2wat` output will show `(export "checkLicense" (func $checkLicense))`. Target exported functions first.
+> [!note] **Export names are always present** — they're how JavaScript calls into the module — so `wasm2wat` shows `(export "checkLicense" (func 0))` even on a stripped build; only *internal* names (`$checkLicense`) need the name section (`--debug-names` / a debug build). Target exported functions first. Lab: on a hand-built module, `strings` found the embedded `secret_key=…`, `r2 -qc 'aa; pdf @ sym.checkLicense'` disassembled the export (the `i32.const 1337` check), and WABT 1.0.37's `wasm-decompile` printed `export function checkLicense(a:int):int { … == 1337 }`.
 
 ---
 
@@ -685,7 +718,7 @@ curl -s "http://<target>/serial.php" -X POST -b "session=<token>"
 | Decode JS unicode escapes | `node -e 'console.log("\u0048\u0054\u0042")'` |
 | Deobfuscate obfuscator.io output | `webcrack obfuscated.js > clean.js` |
 | Unpack a webpack/browserify bundle | `webcrack bundle.js -o out-dir/` |
-| obfuscator.io-specific cleaner | `synchrony deobfuscate ./obfuscated.js` (pkg `deobfuscator`) |
+| obfuscator.io-specific cleaner | `synchrony deobfuscate ./obfuscated.js` (pkg `deobfuscator`; fails on current obfuscator 5.x output) |
 | Escape a `debugger` trap | Right-click the line → "Never pause here", or Ctrl+F8 to deactivate breakpoints |
 | Persist a patched JS file | DevTools → Sources → Overrides → right-click file → "Save for overrides" |
 | Dump the resolved string array | Breakpoint after the rotation IIFE, then `copy(JSON.stringify(_0x1ec6))` |
@@ -696,7 +729,9 @@ curl -s "http://<target>/serial.php" -X POST -b "session=<token>"
 | Fingerprint unknown encoding | [Cipher Identifier](https://www.dcode.fr/cipher-identifier) |
 | Find/download WASM | `curl -s "http://<target>/" \| grep -oP '[^"]+\.wasm'` |
 | Disassemble WASM | `wasm2wat app.wasm -o app.wat` |
-| Decompile WASM to pseudo-C | `wasm-decompile app.wasm -o app.dcmp` |
+| Decompile WASM to pseudo-C | `wasm-decompile app.wasm -o app.dcmp` (WABT ≤ 1.0.37 only) |
+| Rebuild sources from a `.map` | `python3 smx.py main.js.map ./recovered` (see Source Maps) |
+| Neutralise debugProtection | patch `Object.getPrototypeOf(function(){}).constructor`, not just `Function` |
 | Scan JS for hardcoded secrets | `python3 SecretFinder.py -i "http://<target>/app.js" -o cli` |
 | Grep for AWS keys | `grep -oP 'AKIA[0-9A-Z]{16}'` |
 | Grep for JWTs | `grep -oP 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'` |
@@ -705,5 +740,5 @@ curl -s "http://<target>/serial.php" -X POST -b "session=<token>"
 ---
 
 *Created: 2026-05-13*
-*Updated: 2026-09-21*
-*Model: claude-opus-5*
+*Updated: 2026-12-21*
+*Model: claude-opus-5-5*

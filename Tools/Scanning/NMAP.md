@@ -187,8 +187,10 @@ ports=$(nmap -p- --min-rate 5000 -Pn -n 10.129.200.170 | grep ^[0-9] | cut -d'/'
 sudo nmap -sn 10.129.14.0/24 | grep "for" | cut -d" " -f5 > hosts.txt && nmap -iL hosts.txt -sV --open -oA subnet_scan
 ```
 
+> [!note] **See also** — [[Exploits/Port scanner|Port scanner]]: bash `/dev/tcp` / PowerShell `TcpClient` connect scanning for hosts where nmap can't be staged.
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-09-25*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

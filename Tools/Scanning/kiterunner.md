@@ -46,6 +46,8 @@ kr kb replay -w routes-large.kite --proxy=http://127.0.0.1:8080 "<the result lin
 
 > [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: kiterunner in the API recon workflow (spec → wordlist → route discovery).
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/Web Fuzzing|Web Fuzzing]]: kiterunner alongside ffuf/feroxbuster/katana in the API-discovery workflow.
+
 ---
 
 *Created: 2026-07-30*

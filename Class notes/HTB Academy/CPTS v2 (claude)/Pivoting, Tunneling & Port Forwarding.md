@@ -104,7 +104,7 @@ foreach ($i in 1..254) { foreach ($p in 445,3389) { $c = New-Object Net.Sockets.
   if ($c.ConnectAsync("172.16.5.$i",$p).Wait(300) -and $c.Connected) { "172.16.5.$i`:$p open" }; $c.Dispose() } }
 # PowerShell 7 only: Test-Connection 172.16.5.10 -TcpPort 445 -TimeoutSeconds 1
 ```
-Both lab-verified against a local listener. Once a tunnel is up you can scan from Kali instead — with ligolo-ng `nmap -sn`/ICMP works directly; through SOCKS it's `-sT -Pn` only.
+Both lab-verified against a local listener; a bounded full-range version (batching, timeouts, SOCKS use) is [[Exploits/Port scanner|Port scanner]]. Once a tunnel is up you can scan from Kali instead — with ligolo-ng `nmap -sn`/ICMP works directly; through SOCKS it's `-sT -Pn` only.
 
 ---
 

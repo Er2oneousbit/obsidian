@@ -6,6 +6,8 @@
 
 Automated technique for discovering hidden directories, files, parameters, vhosts, and API endpoints by systematically sending wordlist entries as inputs and analyzing server responses. Use throughout recon and vuln discovery phases. Pairs with [[API Attacks]], [[Server-Side Attacks]].
 
+> [!note] **Lab-checked 2026-12-21** against a local mock site (soft-404 that echoes the path, `.bak`/`.git` leftovers, value-gated hidden param, Host-based vhosts, login, method-gated API): ffuf 2.3.0, feroxbuster 2.14.0, gobuster 3.8.2, wfuzz, dirsearch 0.5.0, arjun 2.2.7, katana 1.8.0 on Kali. Results quoted inline.
+
 ---
 
 ## Key Concepts
@@ -25,14 +27,14 @@ Automated technique for discovering hidden directories, files, parameters, vhost
 
 | Tool | Install | Primary Use |
 |---|---|---|
-| `ffuf` | `go install github.com/ffuf/ffuf/v2@latest` | Dir/file/param fuzzing, POST bodies |
-| `gobuster` | `go install github.com/OJ/gobuster/v3@latest` | Dir, vhost, DNS subdomain enum |
-| `feroxbuster` | `curl -sL https://raw.githubusercontent.com/epi052/feroxbuster/main/install-nix.sh \| sudo bash -s $HOME/.local/bin` | Recursive forced browsing |
+| `ffuf` | pre-installed on Kali (2.3.0) — or `go install github.com/ffuf/ffuf/v2@latest` | Dir/file/param/vhost fuzzing, POST bodies |
+| `gobuster` | pre-installed on Kali (3.8.2) | Dir, vhost, DNS subdomain enum |
+| `feroxbuster` | pre-installed on Kali (2.14.0) | Recursive forced browsing |
 | `wenum` | `pipx install git+https://github.com/WebFuzzForge/wenum && pipx runpip wenum install setuptools` | Parameter/value fuzzing (wfuzz fork) |
-| `dirsearch` | `pip3 install dirsearch` | Directory/file enum with smart defaults, no tuning required |
-| `arjun` | `pip3 install arjun` | HTTP parameter discovery — smarter than wordlist fuzzing for params |
-| `kiterunner` | `go install github.com/assetnote/kiterunner/cmd/kr@latest` | API-aware route fuzzing using real Swagger/API wordlists |
-| `katana` | `go install github.com/projectdiscovery/katana/cmd/katana@latest` | Crawler-based endpoint discovery via JS parsing and form submission |
+| `dirsearch` | `sudo apt install dirsearch` (or `uvx dirsearch`) | Directory/file enum with smart defaults, no tuning required |
+| `arjun` | `sudo apt install arjun` (or `uvx arjun`) | HTTP parameter discovery — heuristic, see its blind spot below |
+| `kiterunner` | `go install github.com/assetnote/kiterunner/cmd/kr@latest` (not in Kali apt) | API-aware route fuzzing using real Swagger/API wordlists — see [[Tools/Scanning/kiterunner\|kiterunner]] |
+| `katana` | `sudo apt install katana` | Crawler-based endpoint discovery via JS parsing and form submission |
 | `Param Miner` | BApp Store → Param Miner | Burp extension — passive hidden parameter discovery while browsing |
 | `Turbo Intruder` | BApp Store → Turbo Intruder | Burp extension — high-speed fuzzing with session/macro context |
 | `CeWL` | pre-installed on Kali | Spider target and extract words for a domain-specific wordlist |
@@ -56,7 +58,7 @@ Automated technique for discovering hidden directories, files, parameters, vhost
 | Wordlist | Use Case |
 |---|---|
 | `Discovery/Web-Content/common.txt` | General-purpose starting point |
-| `Discovery/Web-Content/directory-list-2.3-medium.txt` | Deep directory enum |
+| `Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt` | Deep directory enum — **renamed** in current SecLists (2026.2); the old `directory-list-2.3-medium.txt` name now only exists at `/usr/share/wordlists/dirbuster/` (dirbuster package) |
 | `Discovery/Web-Content/raft-large-directories.txt` | Thorough directory campaigns |
 | `Discovery/Web-Content/big.txt` | Wide net — both dirs and files |
 | `Discovery/DNS/subdomains-top1million-5000.txt` | Subdomain enumeration |
@@ -87,7 +89,7 @@ ffuf -w custom_wordlist.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac
 ## Directory Fuzzing
 
 ```bash
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ
 ```
 
 | Flag | Description |
@@ -103,7 +105,7 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt 
 | `-o` | Save results to file — `-o results.json -of json` or `-of all` |
 | `-k` | Skip TLS certificate verification (self-signed certs on HTTPS targets) |
 | `-t` | Threads (default 40) — increase for speed, decrease to avoid detection/rate limits |
-| `-p` | Delay between requests in seconds — `-p 0.1` for WAF avoidance |
+| `-p` | Delay between requests in seconds (or a range, `-p 0.1-0.5`) — for rate limits and fragile targets |
 | `-ac` | Auto-calibrate — send test requests to learn baseline response, auto-filter noise |
 | `-ic` | Ignore comment lines in wordlist (lines starting with `#`) |
 | `-x` | Proxy URL — route traffic through Burp: `-x http://127.0.0.1:8080` |
@@ -119,35 +121,35 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt 
 
 ```bash
 # Filter common noise manually
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -fc 404,401,302
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -fc 404,401,302
 
 # Auto-calibrate — ffuf learns baseline and filters automatically
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac
 
 # Increase threads + route through Burp for real-time inspection
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -t 100 -x http://127.0.0.1:8080
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -t 100 -x http://127.0.0.1:8080
 
 # Replay only matched results through Burp (speed of ffuf, Burp visibility on hits)
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac -replay-proxy http://127.0.0.1:8080
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac -replay-proxy http://127.0.0.1:8080
 
-# Slow down for rate-limited targets; bypass IP-based rate limiting
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -t 5 -p 0.2 -ac -H "X-Forwarded-For: 127.0.0.1"
+# Slow down for rate-limited targets / RoE request caps
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -t 5 -rate 20 -ac
 
 # Save results + post-process with jq
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac -o results.json -of json
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -ac -o results.json -of json
 jq '.results[] | {url, status, length}' results.json
 ```
 
 > [!tip]
-> Start with `-ac` on every run. It eliminates most false positives automatically and is faster than figuring out `-fs`/`-fw` filters from scratch.
+> Start with `-ac` on every run — then **sanity-check what it hid** (see below). It eliminates most false positives and is faster than working out `-fs`/`-fw` filters by hand.
 
 ### Soft 404s — When Every Path Returns 200
 
-`-ac` calibrates on size/words/lines, so it fails against an app that answers every bad path with a **200 and a friendly "page not found" body** whose length varies (a rendered template with the path echoed into it). Filter on the body text instead of its shape:
+`-ac` calibrates on size, words **and** lines. Against an app that answers every bad path with a **200 "page not found" body that echoes the path** (so the size varies), it doesn't simply fail — it falls back to filtering the soft-404's **word/line count**. Lab: that removed every soft 404 correctly, **and also silently dropped a real page (`index.php`) that happened to have the same word count (7)**. feroxbuster's automatic wildcard filter did the same (`Auto-filtering found 404-like response` on `7w`). Only the body-text filter below returned every real page. When results look thin, re-run with a text filter and diff:
 
 ```bash
 # Drop anything whose body says it wasn't found, whatever the status code or size
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -mc all -fr "(?i)not found|doesn't exist|no such"
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -mc all -fr "(?i)not found|doesn't exist|no such"
 
 # Require the response to REFLECT your payload — proves it reached a real handler
 ffuf -w params.txt:PARAM -w values.txt:VAL -u "http://<TARGET_IP>:<PORT>/?PARAM=VAL" -mr "VAL"
@@ -158,6 +160,7 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://<TARGET_I
 # AND-combine filters — drop only responses that are BOTH 200 and exactly 4242 bytes
 ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://<TARGET_IP>:<PORT>/FUZZ -fc 200 -fs 4242 -fmode and
 ```
+(dirsearch's built-in soft-404 detection also got this one right in the lab — all real pages, no soft 404s — a cheap second opinion.)
 
 > [!note]
 > A regex filter costs you the body download, so `-fr`/`-mr` and `-ignore-body` are mutually exclusive in practice. Use the regex pass to *find* the soft-404 signature once, then switch to the cheap `-fs`/`-fw` filter it implies.
@@ -181,10 +184,10 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://<TARGET_I
 
 ```bash
 # ffuf — manual recursion
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -ic -v -u http://<TARGET_IP>:<PORT>/FUZZ -e .html -recursion -recursion-depth 2 -rate 500
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -ic -v -u http://<TARGET_IP>:<PORT>/FUZZ -e .html -recursion -recursion-depth 2 -rate 500
 
 # feroxbuster — auto-recursive with smart filtering
-feroxbuster -u http://<TARGET_IP>:<PORT> -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt --depth 2 --rate-limit 100 -x php,html,txt
+feroxbuster -u http://<TARGET_IP>:<PORT> -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt --depth 2 --rate-limit 100 -x php,html,txt
 ```
 
 | Flag (ffuf) | Description |
@@ -250,16 +253,16 @@ Good defaults out of the box — no flag tuning required for a basic run.
 dirsearch -u http://<TARGET_IP>:<PORT>
 
 # Custom wordlist
-dirsearch -u http://<TARGET_IP>:<PORT> -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt
+dirsearch -u http://<TARGET_IP>:<PORT> -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt
 
 # Specific extensions
 dirsearch -u http://<TARGET_IP>:<PORT> -e php,html,txt,bak
 
-# Recursive
-dirsearch -u http://<TARGET_IP>:<PORT> -r --max-recursion-depth 2
+# Recursive (-R / --max-recursion-depth caps it)
+dirsearch -u http://<TARGET_IP>:<PORT> -r -R 2
 
-# HTTPS + proxy
-dirsearch -u https://<TARGET_IP>:<PORT> --no-tls-errors --proxy http://127.0.0.1:8080
+# HTTPS + proxy (dirsearch ignores certificate errors by default — there is no --no-tls-errors flag)
+dirsearch -u https://<TARGET_IP>:<PORT> --proxy http://127.0.0.1:8080
 ```
 
 ---
@@ -336,6 +339,8 @@ arjun -u "http://<TARGET_IP>:<PORT>/page.php" -H "Authorization: Bearer <token>"
 arjun -u "http://<TARGET_IP>:<PORT>/page.php" -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt
 ```
 
+> [!warning] **arjun only finds parameters that change the response for an arbitrary value.** Lab: a `debug` parameter that only reacts to `debug=1` was **missed** by arjun even with `debug` in its wordlist (`No parameters were discovered`), while `ffuf -w params.txt -u "…/page.php?FUZZ=1" -fr '<default text>'` found it. Run both, and repeat the ffuf pass with values like `1`, `true`, `yes`, `admin`.
+
 ---
 
 ## POST Parameter Fuzzing
@@ -370,7 +375,7 @@ Keywords are arbitrary — `-w list.txt:W1` just declares `W1` as an insertion p
 
 ```bash
 # Password spray — every password × every user (clusterbomb, the default)
-ffuf -w /usr/share/seclists/Usernames/top-usernames-shortlist.txt:W1 -w /usr/share/seclists/Passwords/Common-Credentials/10-million-password-list-top-1000.txt:W2 \
+ffuf -w /usr/share/seclists/Usernames/top-usernames-shortlist.txt:W1 -w /usr/share/seclists/Passwords/Common-Credentials/10k-most-common.txt:W2 \
   -u http://<TARGET_IP>:<PORT>/login -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "username=W1&password=W2" -fc 302 -ac
 
 # Credential stuffing — PAIRED creds, line 1 with line 1. Needs pitchfork.
@@ -409,22 +414,27 @@ ffuf -request req.txt -request-proto http -w /usr/share/seclists/Discovery/Web-C
 | `-request` | File containing the raw HTTP request; `FUZZ` is honoured in any part of it |
 | `-request-proto` | `http` or `https` — **defaults to `https`** |
 | `-enc` | Per-keyword encoding, e.g. `-enc FUZZ:urlencode` or `FUZZ:b64encode` — reaches filters that decode before they validate |
-| `-input-cmd` | Generate payloads from a command instead of a wordlist (requires `-input-num`) |
+| `-input-cmd` | Generate payloads from a command — run **once per request**, with `$FFUF_NUM` set (requires `-input-num`) |
 | `-D` | DirSearch-style wordlist compatibility, used with `-e` |
 
 ```bash
 # Encode on the way out (WAF, or a parameter the app base64-decodes)
 ffuf -request req.txt -request-proto http -w payloads.txt -enc FUZZ:urlencode
 
-# No wordlist on disk — pipe a generator. Numeric ID sweep for BOLA/IDOR:
-ffuf -u http://<TARGET_IP>:<PORT>/api/v1/orders/FUZZ -input-cmd 'seq 1 5000' -input-num 5000 -mc 200 -ac
+# No wordlist on disk — pipe a generator into -w - (stdin). Numeric ID sweep for BOLA/IDOR:
+seq 1 5000 | ffuf -w - -u http://<TARGET_IP>:<PORT>/api/v1/orders/FUZZ -mc 200
+# -input-cmd runs its command ONCE PER REQUEST, so `-input-cmd 'seq 1 5000'` sends the whole
+# 5000-line output as one payload (lab: 50/50 requests errored). Per-request generator form:
+ffuf -u http://<TARGET_IP>:<PORT>/api/v1/orders/FUZZ -input-cmd 'printf %s $FFUF_NUM' -input-num 5000 -mc 200
+# printf, not echo (the newline breaks the URL); $FFUF_NUM starts at 0, and -s output shows the 1-based
+# position, not the payload (lab: orders 17 and 4242 printed as 18 and 4243) — the stdin form shows real values
 
 # Method fuzzing — the command the BOLA/BFLA table below is missing
 printf 'GET\nPOST\nPUT\nPATCH\nDELETE\nOPTIONS\n' > methods.txt
 ffuf -w methods.txt:FUZZ -u http://<TARGET_IP>:<PORT>/api/v1/users/1 -X FUZZ -mc all -v
 ```
 
-> [!warning] `-request-proto` defaults to **https**. Point it at a plain-HTTP lab target without setting `-request-proto http` and every request dies in the TLS handshake — which looks exactly like a dead host or a wrong port.
+> [!warning] `-request-proto` defaults to **https**. Point it at a plain-HTTP lab target without setting `-request-proto http` and every request dies in the TLS handshake — which looks exactly like a dead host or a wrong port. (Lab: 3/3 errors without it; with it, the hidden `debug` parameter came straight back.)
 
 > [!note]
 > A raw request captured after login carries the session, so this is also the cleanest way to do [[#Authenticated Fuzzing|authenticated fuzzing]] — no re-typing cookies per command. Re-export the file when the session expires.
@@ -437,7 +447,7 @@ Add auth context to any fuzz command when the target requires a session.
 
 ```bash
 # Session cookie (grab from Burp/browser after login)
-ffuf -w /usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -H "Cookie: PHPSESSID=<session_token>" -fc 302
+ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET_IP>:<PORT>/FUZZ -H "Cookie: PHPSESSID=<session_token>" -fc 302
 
 # Bearer token (API)
 ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://<TARGET_IP>:<PORT>/api/FUZZ -H "Authorization: Bearer <token>" -mc 200,201,204,403
@@ -456,9 +466,17 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u https://<TARGET_
 
 ## VHost Fuzzing
 
+Use a **subdomain** list (`Discovery/DNS/subdomains-top1million-5000.txt`), not `common.txt` — vhost labels look like `dev`/`admin`/`portal`, not file paths.
+
 ```bash
-echo "<TARGET_IP> inlanefreight.htb" | sudo tee -a /etc/hosts
-gobuster vhost -u http://inlanefreight.htb:80 -w /usr/share/seclists/Discovery/Web-Content/common.txt --append-domain
+# ffuf — set the Host header yourself; no /etc/hosts entry needed. -ac drops the default page.
+ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://<TARGET_IP>:<PORT>/ \
+  -H "Host: FUZZ.inlanefreight.htb" -ac
+# lab: returned only `admin` out of www/admin/mail/dev/api, even though the default page echoed the hostname
+
+# gobuster — against the IP with --domain, or the name after adding it to /etc/hosts
+gobuster vhost -u http://<TARGET_IP>:<PORT> --domain inlanefreight.htb --append-domain \
+  -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt
 ```
 
 | Flag | Description |
@@ -472,16 +490,22 @@ gobuster vhost -u http://inlanefreight.htb:80 -w /usr/share/seclists/Discovery/W
 | `-d`, `--delay` | Per-thread delay between requests (**`-d` is not the domain flag**) |
 | `--force` | Run even when gobuster warns the result isn't guaranteed |
 
-Focus on `Status: 200` results. `400` responses are usually malformed wordlist entries, not valid vhosts.
+Unfiltered, gobuster vhost reports **every** word as `Status: 200` when the server has a catch-all default site (lab: 5/5). `400` responses are usually malformed wordlist entries, not valid vhosts.
 
 ```bash
 # Exclude noise — NOT -b/-s, which gobuster vhost does not define
-gobuster vhost -u http://inlanefreight.htb:80 -w /usr/share/seclists/Discovery/Web-Content/common.txt --append-domain --xs 400,404
+gobuster vhost -u http://<TARGET_IP> --domain inlanefreight.htb --append-domain -w subdomains-top1million-5000.txt --xs 400,404
 ```
 
 > [!warning] **`-s` and `-b` do not exist in `vhost` mode** (verified, gobuster 3.8.2 — `flag provided but not defined: -b`). They are `dir`-mode flags. In `vhost` mode the equivalents are `--exclude-status`/`--xs` and `--exclude-length`/`--xl`, and they are exclude-only — there is no include-status flag.
 
-> [!tip] **The classic vhost false positive:** every invalid vhost returns the same page, but its *length* differs by a few bytes because the server echoes the hostname into it — so a fixed `--xl` misses them all. `--exclude-hostname-length`/`--xh` adjusts the length filter per hostname and collapses that whole class of noise.
+> [!tip] **The classic vhost false positive:** every invalid vhost returns the same page, but its *length* differs by a few bytes because the server echoes the hostname into it — so a fixed `--xl` misses them all. `--exclude-hostname-length`/`--xh` fixes that, but it **requires `--xl`** (alone it errors: `exclude-hostname-length requires exclude-length to be set`), and the `--xl` value is the default page's size **minus the hostname**:
+> ```bash
+> curl -s -H "Host: zzzz.inlanefreight.htb" http://<TARGET_IP>/ | wc -c     # e.g. 52 bytes
+> # 52 − len("zzzz.inlanefreight.htb") = 52 − 22 = 30
+> gobuster vhost -u http://<TARGET_IP> --domain inlanefreight.htb --append-domain -w subdomains.txt --xl 30 --xh
+> ```
+> Lab: `--xl 30 --xh` excluded www/mail/dev/api (51–52 bytes) and kept only `admin`; `--xl 51` alone kept `mail` (52 bytes). The ffuf `-ac` command above does the same job with no arithmetic.
 
 ---
 
@@ -626,8 +650,8 @@ Finds endpoints through JS parsing, form submission, and crawling rather than br
 # Basic crawl
 katana -u http://<TARGET_IP>:<PORT>
 
-# JavaScript parsing mode (finds endpoints in JS files)
-katana -u http://<TARGET_IP>:<PORT> -js-crawl
+# JavaScript parsing mode (finds endpoints in JS files) — -jc is the short form
+katana -u http://<TARGET_IP>:<PORT> -jc
 
 # Depth + output
 katana -u http://<TARGET_IP>:<PORT> -d 3 -o endpoints.txt
@@ -687,7 +711,7 @@ See [[API Attacks]] for full exploitation methodology.
 
 | Goal | Command |
 |---|---|
-| Dir fuzz (auto-calibrate) | `ffuf -w directory-list-2.3-medium.txt -u http://<TARGET>/FUZZ -ac` |
+| Dir fuzz (auto-calibrate) | `ffuf -w DirBuster-2007_directory-list-2.3-medium.txt -u http://<TARGET>/FUZZ -ac` |
 | Recursive dir fuzz | `feroxbuster -u http://<TARGET> -w directory-list-2.3-medium.txt --depth 2 --rate-limit 100` |
 | File extension fuzz | `ffuf -w common.txt -u http://<TARGET>/DIR/FUZZ -e .php,.html,.bak -v` |
 | Quick default-wordlist scan | `dirsearch -u http://<TARGET>` |
@@ -699,7 +723,7 @@ See [[API Attacks]] for full exploitation methodology.
 | Credential stuffing (**paired**) | add `-mode pitchfork` — the default `clusterbomb` makes a cross-product |
 | Fuzz a captured Burp request | `ffuf -request req.txt -request-proto http -w burp-parameter-names.txt -ac` |
 | HTTP method fuzz (BFLA) | `ffuf -w methods.txt:FUZZ -u http://<TARGET>/api/v1/users/1 -X FUZZ -mc all` |
-| Payload sweep with no wordlist | `ffuf -u http://<TARGET>/api/v1/orders/FUZZ -input-cmd 'seq 1 5000' -input-num 5000` |
+| Payload sweep with no wordlist | `seq 1 5000 \| ffuf -w - -u http://<TARGET>/api/v1/orders/FUZZ -mc 200` |
 | Encode payloads on the way out | `ffuf -request req.txt -w payloads.txt -enc FUZZ:urlencode` |
 | Soft-404 filter by body text | `ffuf -w list.txt -u http://<TARGET>/FUZZ -mc all -fr "(?i)not found"` |
 | feroxbuster "find everything" | `feroxbuster -u http://<TARGET> --thorough --depth 3` |
@@ -709,13 +733,15 @@ See [[API Attacks]] for full exploitation methodology.
 | Dump an exposed `.git` | `git-dumper http://<TARGET>/.git/ ./loot_repo` |
 | Mine dumped repo history for creds | `git log -p --all -S 'password' \| head -50` |
 | Authenticated fuzz (cookie) | `ffuf -w directory-list-2.3-medium.txt -u http://<TARGET>/FUZZ -H "Cookie: PHPSESSID=<token>" -fc 302` |
-| VHost fuzz | `gobuster vhost -u http://target.htb -w common.txt --append-domain --xs 400,404 --xh` |
+| VHost fuzz (ffuf) | `ffuf -w subdomains-top1million-5000.txt -u http://<IP>/ -H "Host: FUZZ.target.htb" -ac` |
+| VHost fuzz (gobuster) | `gobuster vhost -u http://<IP> --domain target.htb --append-domain -w subdomains.txt --xl <size−len(host)> --xh` |
 | Subdomain DNS fuzz | `gobuster dns --domain target.com -w subdomains-top1million-5000.txt` |
 | Subdomain fuzz, internal resolver | `gobuster dns --domain target.com -w list.txt --resolver 10.10.10.1 --wc` |
 | Subdomain pattern mutation | `gobuster dns --domain target.com -w list.txt --pd patterns.txt` (`{GOBUSTER}-dev`) |
 | Validate a hit without pulling body | `curl -I http://<TARGET>/backup/password.txt` |
 | GraphQL introspection | `curl -s -X POST http://<TARGET>/graphql -d '{"query":"{__schema{types{name}}}"}'` |
-| Crawler-based endpoint discovery | `katana -u http://<TARGET> -js-crawl -d 3` |
+| Crawler-based endpoint discovery | `katana -u http://<TARGET> -jc -d 3` |
+| Value-gated hidden param | `ffuf -w burp-parameter-names.txt -u "http://<TARGET>/page.php?FUZZ=1" -fr '<default text>'` (arjun misses these) |
 | API-aware route fuzzing | `kr scan http://<TARGET> -w routes-large.kite` |
 | BOLA/IDOR probe | Fuzz object IDs in path: `/items/FUZZ`, check for other users' data |
 | Custom wordlist from target | `cewl http://<TARGET> -m 5 -d 3 -w custom_wordlist.txt` |
@@ -723,5 +749,5 @@ See [[API Attacks]] for full exploitation methodology.
 ---
 
 *Created: 2026-05-12*
-*Updated: 2026-09-21*
-*Model: claude-opus-5*
+*Updated: 2026-12-21*
+*Model: claude-opus-5-5*
