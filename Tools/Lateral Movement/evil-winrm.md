@@ -21,8 +21,10 @@ evil-winrm -i <target> -u <user> -p <pass> -s ./scripts -e ./exes   # stage tool
 
 > [!note] **See also** — [[Services/Local System Management/WinRM|WinRM]] service note (enumeration, PS Remoting/winrs alternatives, detection); sibling exec channels [[Services/Local System Management/WMI|WMI]] / [[Services/File Xfer/SMB|SMB]]; PtH context in [[Class notes/HTB Academy/CPTS v2 (claude)/Windows Priv Esc|Windows Priv Esc]].
 
+> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]]: `upload`/`download` in context with the other Windows transfer methods (PS remoting, SMB, LOLBins).
+
 ---
 
 *Created: 2026-09-23*
-*Updated: 2026-09-23*
+*Updated: 2026-12-21*
 *Model: claude-opus-4-8*

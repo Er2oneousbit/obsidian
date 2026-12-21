@@ -152,8 +152,10 @@ Header-encrypted (`-mhe=on`) archives hide filenames but are still crackable —
 
 > [!note] **See also** — the sudo/SUID/wildcard context lives in [[Class notes/HTB Academy/CPTS v2 (claude)/Linux Priv Esc|Linux Priv Esc]]; the scheduled-task / auto-extract context in [[Class notes/HTB Academy/CPTS v2 (claude)/Windows Priv Esc|Windows Priv Esc]]. Archive-extracting **upload** points chain with [[Class notes/HTB Academy/CPTS v2 (claude)/File Upload Attacks|File Upload Attacks]] (Zip Slip / CVE-2025-11001). GTFOBins gives the primitive; the target's constraints decide which entry is reachable (full argv → the tar-pipe; filenames-only → `@listfile`).
 
+> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]]: `7z a -p -mhe=on` as the encrypt-before-exfil step (*Encrypt Before It Leaves*).
+
 ---
 
 *Created: 2026-09-01*
-*Updated: 2026-09-01*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*
