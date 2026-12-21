@@ -5,7 +5,7 @@
 Post-exploitation framework built around a reverse/bind shell handler. Automatically upgrades shells to fully interactive PTYs, handles file upload/download, runs local scripts, and provides a persistent session manager. Linux-focused.
 
 **Source:** https://github.com/calebstewart/pwncat
-**Install:** `pip install pwncat-cs` or `pipx install pwncat-cs`
+**Install:** `uv tool install --python 3.11 --with 'setuptools<81' pwncat-cs`. 0.5.4 (2022) is the last release, and a plain `pip`/`pipx install` on Kali's Python 3.14 installs but crashes on launch: its pinned `packaging` needs `distutils` and `zodburi` needs `pkg_resources` (lab-verified 2026-12-18). Maintained alternative: `penelope` (`sudo apt install penelope`)
 
 ```bash
 # Start listener
@@ -110,5 +110,5 @@ pwncat-cs ssh://user@10.129.14.128
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-31*
+*Updated: 2026-12-18*
 *Model: claude-opus-5*

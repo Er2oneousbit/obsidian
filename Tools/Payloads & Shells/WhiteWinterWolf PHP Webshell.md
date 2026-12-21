@@ -103,10 +103,10 @@ nc -lvnp 443
 
 ---
 
-> [!note] **See also** — Multi-language webshell collection (ASPX/PHP/JSP/CFM): [[Tools/Payloads & Shells/Laudanum|Laudanum]]. PowerShell/ASPX interactive console: [[Tools/Payloads & Shells/Antak|Antak]]. Getting the file past upload filters: [[Class notes/HTB Academy/CPTS v2 (claude)/File Upload Attacks|File Upload Attacks]]; staging/transfer: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]].
+> [!note] **See also** — Where it fits among the other shell types: [[Class notes/HTB Academy/CPTS v2 (claude)/Shells & Payloads|Shells & Payloads]] → Web Shells. Multi-language webshell collection (ASPX/PHP/JSP/CFM): [[Tools/Payloads & Shells/Laudanum|Laudanum]]. PowerShell/ASPX interactive console: [[Tools/Payloads & Shells/Antak|Antak]]. Getting the file past upload filters: [[Class notes/HTB Academy/CPTS v2 (claude)/File Upload Attacks|File Upload Attacks]]; staging/transfer: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-31*
+*Updated: 2026-12-18*
 *Model: claude-opus-5*

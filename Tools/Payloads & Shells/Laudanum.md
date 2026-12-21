@@ -114,10 +114,10 @@ wordpress/ , helpers/
 
 ---
 
-> [!note] **See also** — PowerShell/ASPX web shell with an interactive console: [[Tools/Payloads & Shells/Antak|Antak]]. Cleaner single-file PHP option: [[Tools/Payloads & Shells/WhiteWinterWolf PHP Webshell|WhiteWinterWolf PHP Webshell]]. Getting the shell onto the target: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]], and the upload-filter bypasses in [[Class notes/HTB Academy/CPTS v2 (claude)/File Upload Attacks|File Upload Attacks]].
+> [!note] **See also** — Where it fits among the other shell types: [[Class notes/HTB Academy/CPTS v2 (claude)/Shells & Payloads|Shells & Payloads]] → Web Shells. PowerShell/ASPX web shell with an interactive console: [[Tools/Payloads & Shells/Antak|Antak]]. Cleaner single-file PHP option: [[Tools/Payloads & Shells/WhiteWinterWolf PHP Webshell|WhiteWinterWolf PHP Webshell]]. Getting the shell onto the target: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]], and the upload-filter bypasses in [[Class notes/HTB Academy/CPTS v2 (claude)/File Upload Attacks|File Upload Attacks]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-31*
+*Updated: 2026-12-18*
 *Model: claude-opus-5*

@@ -2,10 +2,10 @@
 
 **Tags:** `#nishang` `#powershell` `#webshells` `#payloads` `#reverseShell` `#postexploit`
 
-Collection of PowerShell offensive scripts and payloads for penetration testing. Covers reverse shells, web shells, privilege escalation, persistence, data exfiltration, and more. Pre-installed on Kali — scripts load directly into memory via IEX.
+Collection of PowerShell offensive scripts and payloads for penetration testing. Covers reverse shells, web shells, privilege escalation, persistence, data exfiltration, and more. Packaged for Kali but **not installed by default** (checked 2026-12-18) — scripts load directly into memory via IEX.
 
 **Source:** https://github.com/samratashok/nishang
-**Install:** Pre-installed at `/usr/share/nishang/`
+**Install:** `sudo apt install nishang` → `/usr/share/nishang/`
 
 ```bash
 ls /usr/share/nishang/
@@ -125,5 +125,5 @@ echo -n "$cmd" | iconv -t UTF-16LE | base64 -w 0
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-31*
+*Updated: 2026-12-18*
 *Model: claude-opus-5*

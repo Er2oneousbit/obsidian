@@ -5,7 +5,7 @@
 PowerShell-based ASPX web shell included in the Nishang framework. Provides an interactive PowerShell environment through the browser — supports command execution, file upload/download, and script encoding. More capable than basic command shells because it runs native PowerShell.
 
 **Source:** https://github.com/samratashok/nishang (Antak-WebShell/)
-**Install:** Pre-installed at `/usr/share/nishang/Antak-WebShell/antak.aspx`
+**Install:** ships in the `nishang` package (`sudo apt install nishang` — not installed by default) → `/usr/share/nishang/Antak-WebShell/antak.aspx`
 
 ```bash
 cp /usr/share/nishang/Antak-WebShell/antak.aspx .
@@ -96,10 +96,10 @@ nc -lvnp 443
 
 ---
 
-> [!note] **See also** — Ships inside [[Tools/Payloads & Shells/Nishang|Nishang]] (this is its `Antak-WebShell/` component); pair with [[Tools/Payloads & Shells/Nishang|Invoke-PowerShellTcp]] for a full shell. Deployment/staging workflow: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]]. Non-PowerShell webshell alternatives: [[Tools/Payloads & Shells/Laudanum|Laudanum]] (ASPX/PHP/JSP), [[Tools/Payloads & Shells/WhiteWinterWolf PHP Webshell|WhiteWinterWolf PHP Webshell]].
+> [!note] **See also** — Where it fits among the other shell types: [[Class notes/HTB Academy/CPTS v2 (claude)/Shells & Payloads|Shells & Payloads]] → Web Shells. Ships inside [[Tools/Payloads & Shells/Nishang|Nishang]] (this is its `Antak-WebShell/` component); pair with [[Tools/Payloads & Shells/Nishang|Invoke-PowerShellTcp]] for a full shell. Deployment/staging workflow: [[Class notes/HTB Academy/CPTS v2 (claude)/Exploit & File Transfers|Exploit & File Transfers]]. Non-PowerShell webshell alternatives: [[Tools/Payloads & Shells/Laudanum|Laudanum]] (ASPX/PHP/JSP), [[Tools/Payloads & Shells/WhiteWinterWolf PHP Webshell|WhiteWinterWolf PHP Webshell]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-31*
+*Updated: 2026-12-18*
 *Model: claude-opus-5*
