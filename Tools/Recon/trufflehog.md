@@ -17,8 +17,10 @@ kubectl get configmap -A -o json | trufflehog filesystem /dev/stdin   # scan k8s
 > Services this tool is used against in this vault: [[Services/Cloud & Data/Kubernetes|Kubernetes]] — scanning ConfigMaps/Secrets for embedded credentials. [[Services/Web Services/Azure DevOps|Azure DevOps]] — verified-secret scanning across cloned ADO repos and git history.
 > Related tooling: [[Tools/Recon/gitleaks|gitleaks]] (git-focused alternative), [[Tools/Scanning/trivy|trivy]] (image/IaC secrets).
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: verifying keys leaked from API repos / bundles.
+
 ---
 
 *Created: 2026-09-22*
-*Updated: 2026-09-24*
+*Updated: 2026-12-21*
 *Model: claude-opus-4-8*

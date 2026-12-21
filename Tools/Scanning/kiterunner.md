@@ -44,8 +44,10 @@ kr kb replay -w routes-large.kite --proxy=http://127.0.0.1:8080 "<the result lin
 
 > [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Fuzzing|Fuzzing]] — API endpoint discovery; pairs with [[Tools/Web/Arjun|Arjun]] for parameters once you have a route.
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: kiterunner in the API recon workflow (spec → wordlist → route discovery).
+
 ---
 
 *Created: 2026-07-30*
-*Updated: 2026-07-30*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

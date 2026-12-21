@@ -41,3 +41,5 @@
 - ✅ Monitor logs for anomalies (e.g., duplicate payments, excessive requests)  
 
 ---
+
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: curl `-Z` / `xargs -P` race tests against API endpoints (lab-verified) and when to switch to the single-packet attack.

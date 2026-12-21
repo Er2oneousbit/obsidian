@@ -297,8 +297,10 @@ curl -si "https://<target>/api/profile" -H "Origin: https://evil.com" -b "sessio
 # No "Vary: Origin" alongside them → also cache-poisonable
 ```
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: CORS as one of the API8 misconfiguration checks, with an origin-trick loop.
+
 ---
 
 *Created: 2026-03-04*
-*Updated: 2026-09-25*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

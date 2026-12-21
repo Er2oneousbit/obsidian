@@ -121,8 +121,10 @@ done
 
 > [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Fuzzing|Fuzzing]] (CPTS v2). Services: [[Services/Web Services/Flask|Flask]] — discover hidden JSON/body params on blueprint endpoints.
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: Arjun for discovering writable hidden fields (mass assignment).
+
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-09-25*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

@@ -57,10 +57,19 @@ Content-Type: application/json
 | Key | What it is | Why it matters to you |
 |---|---|---|
 | `query` | The operation text — a `query` (read), `mutation` (write), or `subscription` (a long-lived stream over WebSocket) | The whole document; `subscription` is a separate transport — see [[Class notes/HTB Academy/CWES Claude/GraphQL Attacks\|GraphQL Attacks]] |
-| `variables` | JSON object supplying the `$name` values declared in the operation | **Try the injection here first** — a payload in `variables` skips any filter or WAF rule that pattern-matches the `query` string |
-| `operationName` | Picks which named operation runs when the document defines several | Required once there's more than one |
+| `variables` | JSON object supplying the `$name` values declared in the operation | **Try the injection here first** — filters and WAF rules often pattern-match only the `query` string. Variables are still type-checked: a string payload needs a `String`/`ID` variable |
+| `operationName` | Picks which named operation runs when the document defines several | Required once there's more than one — and it must **match** a name in the document, or the whole request fails with `Unknown operation named '…'` (lab-verified). Drop it when you strip the operation's name |
 
 > [!tip] Real clients almost always send **variables**, not inlined literals — so a captured request shows `user(username: $u)` and the actual value sits in a separate JSON object. Change it there and you keep the request shape the server expects.
+
+**Building requests from the shell without escaping hell** — let `jq` assemble the JSON, so quotes and payloads in the query or values need no backslashes:
+
+```bash
+Q='query($u: String!) { user(username: $u) { id username role } }'
+jq -nc --arg q "$Q" --arg u "admin' OR '1'='1" '{query:$q, variables:{u:$u}}' \
+  | curl -s -X POST http://<TARGET_IP>/graphql -H 'Content-Type: application/json' -d @- | jq
+```
+(Lab-verified against a local graphql-core server.)
 
 ### Aliases — and why they beat batching defenses
 
@@ -88,7 +97,7 @@ mutation {
 
 ### Fragments
 
-A **fragment** is a named, reusable field set — worth recognising because real captured queries are full of them, and because recursive fragments are a DoS primitive:
+A **fragment** is a named, reusable field set — worth recognising because real captured queries are full of them. Spec-compliant servers **reject** a fragment cycle at validation (`Cannot spread fragment 'A' within itself via 'B'`); the DoS angle is deeply nested, heavily *reused* fragments that some engines expand without limits — see [[Class notes/HTB Academy/CWES Claude/GraphQL Attacks|GraphQL Attacks]]:
 
 ```graphql
 fragment userFields on UserObject { id username role }
@@ -97,14 +106,14 @@ fragment userFields on UserObject { id username role }
 
 ### 200 OK Is Not Success
 
-GraphQL answers almost everything with **HTTP 200** and reports failure *inside* the body:
+Most GraphQL servers answer with **HTTP 200** and report failure *inside* the body:
 
 ```json
 {"data":{"user":null},
  "errors":[{"message":"Cannot query field \"passwrd\" on type \"UserObject\". Did you mean \"password\"?"}]}
 ```
 
-- **Status-code filtering is useless here** — `-mc 200` / "did it work?" checks by status see success for every malformed query. Read the `errors` array instead.
+- **Status-code filtering is unreliable here** — `-mc 200` / "did it work?" checks by status see success for every malformed query on most servers. It cuts both ways: **Apollo Server 4** and servers speaking the newer GraphQL-over-HTTP `application/graphql-response+json` media type return **400** for parse/validation errors while resolver errors stay 200. Read the `errors` array (`ffuf -fr '"errors"'` / `-mr '"data":\{"'`) instead.
 - `data` and `errors` can both be populated: a query can **partially** succeed, returning some fields while an authorization check nulls others.
 - Those `Did you mean …` **field suggestions** are the schema leak that makes introspection-disabled targets enumerable — the workflow the Introspection note below points at.
 
@@ -115,10 +124,12 @@ GraphQL answers almost everything with **HTTP 200** and reports failure *inside*
 ### Fingerprint the engine
 
 ```bash
-# graphw00f auto-finds the endpoint (-d) and fingerprints the engine (-f)
+# graphw00f auto-finds the endpoint (-d) and fingerprints the engine (-f) — run from its cloned repo
+git clone https://github.com/dolevf/graphw00f && cd graphw00f
 python3 main.py -d -f -t http://<TARGET_IP>
-# → "Discovered GraphQL Engine: (Graphene)" + a graphql-threat-matrix link
+# → "[!] Found GraphQL at …" then "Discovered GraphQL Engine: (Graphene)" + a graphql-threat-matrix link
 ```
+Lab: against a graphql-core server it printed `Strawberry - GraphQL for Python` — engines built on the same core look alike, so treat the result as a strong hint.
 
 Then just browse to `/graphql` — many deployments expose a **GraphiQL / Playground** UI, far easier than crafting JSON in Burp.
 
@@ -209,7 +220,7 @@ flowchart LR
     P -->|"author"| U
 ```
 
-Walk that loop (`author → posts → author → …`) and the response grows **exponentially** with each level — nest it deep enough and the server (or even GraphiQL) falls over:
+Walk that loop (`author → posts → author → …`) and every **list** level multiplies the work — 10 posts × 10 authors' posts × 10… grows **exponentially** with depth, and a deep enough query takes the server (or even GraphiQL) down:
 
 ```graphql
 { posts { author { posts { edges { node { author { username } } } } } } }
@@ -262,9 +273,11 @@ The lesson generalizes: any mutation input that maps to a privileged attribute (
 
 | Area | Control |
 |---|---|
-| Information disclosure | Disable introspection in prod; generic (non-verbose) errors; strip sensitive fields |
+| Information disclosure | Disable introspection in prod **at the engine** (not a regex — see the bypasses in [[Class notes/HTB Academy/CWES Claude/GraphQL Attacks\|GraphQL Attacks]]); disable field suggestions; generic errors; strip sensitive fields |
 | Injection | Validate/parameterize every argument; allowlist over denylist |
-| DoS | Query **depth** + **complexity/cost** limits; disable (or depth-limit) **batching**; rate-limit the endpoint |
+| DoS | Query **depth** + **complexity/cost** limits (cost counts aliases — operation counting doesn't); disable (or cap) **batching**; limit directives and fragment expansion; rate-limit the endpoint |
+| Query allowlisting | **Persisted queries** — the server only executes pre-registered query hashes, which removes ad-hoc queries (and most of this note) entirely. Note Apollo's *automatic* persisted queries (APQ) are a cache, not an allowlist: any client can register a new hash |
+| CSRF | Accept only `application/json` POSTs for mutations; no mutations over GET |
 | Authorization | Authn before the endpoint; per-resolver authz on **queries *and* mutations**; least privilege |
 
 Reference: OWASP GraphQL Cheat Sheet.
@@ -286,11 +299,12 @@ Reference: OWASP GraphQL Cheat Sheet.
 | Privesc | `mutation { registerUser(input:{...role:"admin"}) { user { role } } }` |
 | Introspection disabled | recover via field suggestions / clairvoyance → [[Class notes/HTB Academy/CWES Claude/GraphQL Attacks|GraphQL Attacks]] |
 | Send a query with variables | `-d '{"query":"query($u:String!){user(username:$u){id role}}","variables":{"u":"admin"}}'` |
+| …without escaping | `jq -nc --arg q "$Q" --arg u "$VAL" '{query:$q,variables:{u:$u}}' \| curl ... -d @-` |
 | Alias brute force (1 request) | `mutation { a: login(password:"p1"){token} b: login(password:"p2"){token} }` |
-| Check for success | Read the `errors` array — GraphQL returns **200 even on failure** |
+| Check for success | Read the `errors` array — most servers return **200 even on failure** (Apollo 4: 400 for invalid queries) |
 
 ---
 
 *Created: 2026-07-31*
-*Updated: 2026-09-22*
-*Model: claude-opus-5*
+*Updated: 2026-12-21*
+*Model: claude-opus-5-5*

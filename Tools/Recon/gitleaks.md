@@ -17,8 +17,10 @@ gitleaks dir /path                        # scan a directory (non-git)
 > Services this tool is used against in this vault: [[Services/Cloud & Data/Kubernetes|Kubernetes]] — scanning configs/manifests pulled from a cluster for secrets. [[Services/Web Services/Azure DevOps|Azure DevOps]] — secret scanning of ADO repos including full git history.
 > Related tooling: [[Tools/Recon/trufflehog|TruffleHog]] (adds live verification), [[Tools/Scanning/trivy|trivy]].
 
+> [!note] **See also** — [[Class notes/HTB Academy/CWES Claude/API Attacks|API Attacks]]: scanning a dumped API repo for secrets.
+
 ---
 
 *Created: 2026-09-22*
-*Updated: 2026-09-24*
+*Updated: 2026-12-21*
 *Model: claude-opus-4-8*
