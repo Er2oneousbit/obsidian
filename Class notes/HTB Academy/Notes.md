@@ -170,11 +170,15 @@ Refactoring a note into this skeleton is a structural pass — it does not by it
 3. **Report gaps before writing hundreds of lines unprompted.** Small gap (a couple of rows/commands) → just fix it. Substantial gap (multiple missing techniques) → summarize and ask whether to add all / stub / skip; don't assume silently.
 4. **Match the existing depth when filling gaps** — a full `### ` subsection with a runnable command block, not a lighter-weight summary.
 5. **A correction is not an addition.** Fixing wrong commands is the correctness pass; the gap pass must also add capability the note didn't have (a missing technique, a tool's unused-but-important flags, a worked example) — every reviewed note should leave able to do something new.
+6. **Diagram check — add one when, and only when, it adds value.** Ask whether the note has something a reader would follow faster as a picture than as prose or a table:
+   - **Yes:** a decision with branches, a multi-party exchange (auth flow, relay, callback), an attack chain across hosts or trust boundaries, a memory/packet layout, or numbers where the trend matters.
+   - **No:** a straight list of steps, a command reference, a comparison (use a table), or anything the text already makes obvious. Most notes need no new diagram, and "none needed" is a valid result.
+   - Check existing diagrams too: fix a wrong one, remove a decorative one. Format and lint rules are under **Diagrams & images** above.
 
 "No issues found" for a note in these folders means **structurally compliant *and* content-checked against current sources** — not just "parses and has the right headings."
 
 ---
 
 *Created: 2026-07-31*
-*Updated: 2026-12-21*
+*Updated: 2026-12-22*
 *Model: claude-opus-5-5*

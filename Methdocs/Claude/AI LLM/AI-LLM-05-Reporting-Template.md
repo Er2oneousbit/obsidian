@@ -251,6 +251,8 @@ Use this template for each finding. See examples at the end of this document.
 
 **Vector String**: `CVSS:3.1/AV:[X]/AC:[X]/PR:[X]/UI:[X]/S:[X]/C:[X]/I:[X]/A:[X]`
 
+> Scoring help: [[Frameworks and Compliance/CVSSv3#Reference vectors for common pentest findings|CVSS v3.1 reference vectors]] · [[Frameworks and Compliance/CVSSv4|CVSS v4.0]] (score with `uvx --from cvss cvss_calculator -v "<vector>"`).
+
 ---
 
 #### Recommendations
