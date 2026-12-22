@@ -134,10 +134,10 @@ crontab -l     # current user's cron
 ```
 
 
-> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Linux Priv Esc|Linux Priv Esc]] (CPTS v2).
+> [!note] **See also** — [[Class notes/HTB Academy/CPTS v2 (claude)/Linux Priv Esc|Linux Priv Esc]] (CPTS v2), [[Exploits/Signature Verification Bypass|Signature Verification Bypass]] (reading a root cron's fake signature check from the trace).
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-08-20*
+*Updated: 2026-12-21*
 *Model: claude-opus-5*

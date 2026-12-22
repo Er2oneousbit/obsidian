@@ -99,8 +99,8 @@ The model: *the server trusts the claims in a token whose signature verifies aga
 
 ## See also
 
-[[OAuth-OIDC]] (the framework that carries JWTs as ID/access tokens), [[SAML]] (the XML-assertion alternative — same job, signed XML instead of a signed token), [[JSON]] (a JWT is just base64url-encoded JSON — the header & claims are a JSON object), [[X509-PKI|X.509 / PKI]] (the cert format behind `x5c`/`x5u` and RS256 verification)  ·  Index: [[_Standards & Protocols]]
+[[OAuth-OIDC]] (the framework that carries JWTs as ID/access tokens), [[SAML]] (the XML-assertion alternative — same job, signed XML instead of a signed token), [[JSON]] (a JWT is just base64url-encoded JSON — the header & claims are a JSON object), [[X509-PKI|X.509 / PKI]] (the cert format behind `x5c`/`x5u` and RS256 verification), [[Exploits/Signature Verification Bypass|Signature Verification Bypass]] (`alg:none`'s cousin: a binary "signature" check that greps instead of verifying)  ·  Index: [[_Standards & Protocols]]
 
 *Created: 2026-07-31*
-*Updated: 2026-09-26*
+*Updated: 2026-12-21*
 *Model: claude-opus-4-8*

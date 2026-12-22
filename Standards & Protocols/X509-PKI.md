@@ -73,8 +73,8 @@ Everything rests on *the validator enforcing the chain* and *the CA issuing only
 
 ## See also
 
-[[Services/Network Management/TLS|TLS]] (carries server/client certs), [[Services/Active Directory/ADCS|ADCS]] (the AD CS deployment that issues them), [[SAML]] / [[JWT]] (signed *with* X.509)  ·  Index: [[_Standards & Protocols]]
+[[Services/Network Management/TLS|TLS]] (carries server/client certs), [[Services/Active Directory/ADCS|ADCS]] (the AD CS deployment that issues them), [[SAML]] / [[JWT]] (signed *with* X.509), [[Exploits/Signature Verification Bypass|Signature Verification Bypass]] (a cert's DN grepped as if it proved a signature)  ·  Index: [[_Standards & Protocols]]
 
 *Created: 2026-07-31*
-*Updated: 2026-09-26*
+*Updated: 2026-12-21*
 *Model: claude-opus-4-8*
