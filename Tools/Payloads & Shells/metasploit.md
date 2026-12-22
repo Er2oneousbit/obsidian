@@ -195,7 +195,7 @@ Naming: snake_case `.rb`. Match structure: `exploits/`, `auxiliary/`, `post/`, `
 
 There may also be a `~/.msf4/modules/` folder (per-user) with the same structure — drop modules there to avoid touching the system path. Reload the entire path with `msfconsole -m /usr/share/metasploit-framework/modules/` at startup, or `reload_all` from within.
 
-**Porting a standalone Ruby exploit into a module:** copy the `.rb` into the matching folder, then adapt it against a similar existing module — copy that module's `include` lines, then customize the `info` section (name, description, references, targets) and the `options` section (RHOSTS/RPORT/etc.) to match the new exploit.
+**Porting a standalone Ruby exploit into a module:** copy the `.rb` into the matching folder, then adapt it against a similar existing module — copy that module's `include` lines, then customize the `info` section (name, description, references, targets) and the `options` section (RHOSTS/RPORT/etc.) to match the new exploit. Tested skeletons and fixes for old Ruby PoCs are in [[Tools/Scripting/Ruby|Ruby]].
 
 ---
 
@@ -208,5 +208,5 @@ There may also be a `~/.msf4/modules/` folder (per-user) with the same structure
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-09-25*
+*Updated: 2026-12-22*
 *Model: claude-opus-4-8*

