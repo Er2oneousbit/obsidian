@@ -90,9 +90,9 @@ Python-based TLS scanner. Faster than testssl for targeted checks. Good for scri
 
 ```bash
 # Install
-pip install sslyze
+sudo apt install sslyze      # Kali
 # or
-apt install python3-sslyze
+pipx install sslyze
 
 # Basic scan
 sslyze <target>
@@ -636,5 +636,5 @@ foreach ($entry in $targets) {
 ---
 
 *Created: 2026-07-13*
-*Updated: 2026-10-08*
+*Updated: 2026-12-22*
 *Model: claude-opus-4-8*
