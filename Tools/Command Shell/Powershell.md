@@ -147,7 +147,7 @@ Not evasion — just awareness so you're not surprised in the report/IR debrief:
 
 ---
 
-> [!note] **See also** — sibling note, same tool from the **scripting/post-ex** angle (multi-category placement, per DECISIONS D1): [[Tools/Scripting/Powershell|Tools/Scripting/PowerShell]] (download cradles, more file ops; also holds an older sonnet-authored AMSI-bypass section). The older Windows shell [[Tools/Command Shell/cmd.exe|cmd.exe]] (most injection/LOLBin contexts); the Linux counterpart [[Tools/Command Shell/Bash|Bash]]; reverse-shell
+> [!note] **See also** — sibling note, same tool from the **scripting/post-ex** angle (multi-category placement, per DECISIONS D1): [[Tools/Scripting/Powershell|Tools/Scripting/PowerShell]] (download cradles, more file ops; error fixes for 5.1 downloads, CIM sessions, double hop). The older Windows shell [[Tools/Command Shell/cmd.exe|cmd.exe]] (most injection/LOLBin contexts); the Linux counterpart [[Tools/Command Shell/Bash|Bash]]; reverse-shell
 > one-liners + TTY upgrades in [[Class notes/HTB Academy/CPTS v2 (claude)/Shells & Payloads|Shells & Payloads]];
 > WinRM/PtH from Linux via [[Tools/Auth/Invoke-TheHash|Invoke-TheHash]] and [[Tools/Auth/mimikatz|mimikatz]]
 > for the hashes; logging/AMSI **evasion** in [[Techniques/AV & EDR Evasion|AV & EDR Evasion]].
@@ -155,5 +155,5 @@ Not evasion — just awareness so you're not surprised in the report/IR debrief:
 ---
 
 *Created: 2026-09-28*
-*Updated: 2026-09-28*
+*Updated: 2026-12-22*
 *Model: claude-opus-4-8*
