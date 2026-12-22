@@ -2,182 +2,117 @@
 
 **Tags:** `#crunch` `#wordlists` `#generation` `#bruteforce` `#passwords`
 
-Pattern and charset-based wordlist generator. Generates every possible combination of characters for a given length and charset, or uses a pattern to define exact structure. Use when you know the password format (length, character set, prefix/suffix, structure) and need a targeted list instead of a generic one.
+Pattern and charset-based wordlist generator. Produces every combination for a given length and charset, or follows a pattern with fixed parts. Use it when you know the password's structure (length, prefix, suffix, character types).
 
-**Source:** https://github.com/crunchword/crunch
+**Source:** https://sourceforge.net/projects/crunch-wordlist/
 **Install:** `sudo apt install crunch` (pre-installed on Kali)
 
 ```bash
 crunch <min-len> <max-len> [charset] [options]
 ```
 
-> [!note]
-> crunch generates exhaustive lists — they grow exponentially. A 6-character alphanumeric list is ~57 billion words. Use `-t` patterns, charsets, and piping directly into tools to avoid disk space issues. For targeted attacks based on known personal info, use cupp instead.
+> [!tip] **For hash cracking, use a mask instead.** Piping crunch into hashcat works, but a mask is generated on the GPU and is far faster for fast hashes: `hashcat -a 3 hash.txt '?u?l?l?l?l?l?d?d'`. Crunch earns its place where the tool only takes a **list**: online guessing, usernames, web fuzzing.
+
+> [!note] **Lab-checked 2026-12-22** (crunch 3.6, hashcat, john, hydra on Kali). Every crunch command was run or size-checked. The hashcat, john and hydra pipes were run against a test hash and a mock HTTP login. The aircrack-ng pipe was not run, since it needs a captured handshake.
 
 ---
 
-## Basic Syntax
+## Charsets
 
 ```bash
-# Generate all 4-char combos from lowercase letters
-crunch 4 4 abcdefghijklmnopqrstuvwxyz
-
-# Generate 6-8 char combos from lowercase + digits
-crunch 6 8 abcdefghijklmnopqrstuvwxyz0123456789
-
-# Save to file
-crunch 4 6 abc123 -o wordlist.txt
-
-# Pipe directly into tool (avoids disk usage)
-crunch 4 4 0123456789 | hashcat -m 0 hash.txt --stdin
-crunch 4 4 0123456789 | hydra -l admin -P - ssh://target.com
+crunch 4 4 abcdef0123                                                    # literal characters
+crunch 6 8 -f /usr/share/crunch/charset.lst mixalpha-numeric             # named set: needs -f
 ```
+
+> [!warning] **A set name without `-f` is taken as literal letters.** `crunch 2 2 mixalpha-numeric` gives 169 words made from the letters in that name. With `-f` it gives 3,844. There is no error message.
+
+Common names: `numeric`, `lalpha`, `ualpha`, `mixalpha`, `lalpha-numeric`, `mixalpha-numeric`, `mixalpha-numeric-all` (adds symbols), `hex-lower`. Add `-space` for a space. List them all with `grep -oE '^[a-z0-9-]+' /usr/share/crunch/charset.lst`.
 
 ---
 
-## Built-in Charsets
+## Patterns (`-t`)
 
-crunch ships with `/usr/share/crunch/charset.lst`:
+| Token | Inserts |
+|---|---|
+| `@` | lowercase letter |
+| `,` | uppercase letter |
+| `%` | digit |
+| `^` | symbol (33 of them, including space) |
+
+Min and max length **must equal the pattern length**, or crunch refuses to run.
 
 ```bash
-# Use a named charset from charset.lst
-crunch 6 8 -f /usr/share/crunch/charset.lst mixalpha-numeric
-
-# Common charset names:
-# lalpha          — lowercase a-z
-# ualpha          — uppercase A-Z
-# numeric         — 0-9
-# lalpha-numeric  — lowercase + digits
-# ualpha-numeric  — uppercase + digits
-# mixalpha        — upper + lowercase
-# mixalpha-numeric — upper + lower + digits
-# mixalpha-numeric-all-space — above + symbols
-
-crunch 8 8 -f /usr/share/crunch/charset.lst mixalpha-numeric
+crunch 8 8 -t ,@@@@@%%            # Capital + 5 lower + 2 digits (Summer22): ~31 billion words
+crunch 8 8 -t Admin%%%            # known prefix: 1,000 words
+crunch 11 11 -t 'Summer2024^'     # known word + one symbol: 33 words
+crunch 4 4 -t 'P@%%' -l 'a@aa'    # -l: treat this @ as a literal → P@00, P@01 …
+crunch 3 3 ab + 12 '!$' -t '@%^'  # limit each type: lower=ab, upper=default (+), digits=12, symbols=!$ → 8 words
 ```
+
+Quote patterns that contain `^`, `!` or `$` so the shell leaves them alone.
 
 ---
 
-## Pattern Mode (`-t`)
-
-Pattern tokens:
-- `@` — lowercase letter
-- `,` — uppercase letter
-- `%` — digit
-- `^` — symbol
-
-```bash
-# PIN: exactly 4 digits
-crunch 4 4 -t %%%%
-
-# Password pattern: Capital + 5 lower + 2 digits (e.g. Summer22)
-crunch 8 8 -t ,@@@@@%%
-
-# Known prefix: "Admin" + 3 digits
-crunch 8 8 -t Admin%%%
-
-# Known suffix: 4 letters + "2024"
-crunch 8 8 -t @@@@2024
-
-# Exact string with wildcard digits
-crunch 10 10 -t Password%%
-
-# Mixed: one symbol at end
-crunch 9 9 -t ,@@@@@%%^
-```
-
----
-
-## Useful Options
+## Options
 
 | Flag | Description |
-|------|-------------|
-| `-o <file>` | Output to file |
-| `-t <pattern>` | Use pattern (@ , % ^) |
-| `-f <file> <name>` | Use charset from charset.lst |
-| `-p <words>` | Permutations of given words/chars (no repeat) |
-| `-d <n>` | Max consecutive same char (e.g., `-d 2@` = max 2 same lowercase) |
-| `-i` | Invert output order |
-| `-b <size>` | Split output into files of given size (e.g., `-b 100mb`) |
-| `-c <n>` | Lines per output file (splits automatically) |
-| `-s <word>` | Start at specific word |
-| `-e <word>` | Stop at specific word |
-| `-q <file>` | Read chars from file (one per line) |
-| `-z <type>` | Compress output: gzip/bzip2/lzma/7z |
+|---|---|
+| `-o <file>` | Write to a file |
+| `-o START -c <n>` | Split every *n* lines. Files are named by first and last word: `000000-299999.txt` |
+| `-o START -b <size>` | Split by size, no space: `20mb`, `1gib` |
+| `-z gzip` | Compress the `-o` output (also `bzip2`, `lzma`, `7z`) |
+| `-d <n><type>` | Max identical characters in a row: `-d 2@` allows `aab`, not `aaa` |
+| `-s <word>` / `-e <word>` | Start / stop at a word |
+| `-r` | Resume an interrupted `-o` run: same command plus `-r`, without any `-s` |
+| `-p <words>` | Permutations, each used once. Must be the **last** option |
+| `-q <file>` | Same as `-p`, but permutes the **lines of a file** |
+| `-i` | Vary the first character fastest (`aa, ba, ca…`) |
+| `-u` | Hide the progress output; must be the last option |
+
+```bash
+crunch 1 1 -p dog cat bird        # 6 words: birdcatdog … (the two lengths are required but ignored)
+```
+
+Words are joined with no separator, and the count grows as *n!*, so 10 words already gives 3.6 million lines.
 
 ---
 
-## Word Permutations (`-p`)
+## Feeding other tools
 
 ```bash
-# All permutations of given characters (no repeat)
-crunch 1 1 -p abc
+crunch 4 4 0123456789 | hashcat -m 0 hash.txt              # hashcat reads stdin when no wordlist is given
+crunch 4 4 0123456789 | john --stdin --format=raw-md5 hash.txt
+crunch 8 8 0123456789 | aircrack-ng -w - -b <BSSID> capture.cap
 
-# All permutations of given words (space-separated)
-crunch 1 1 -p dog cat bird
-
-# Combine words + crunch: prefix + all word permutations
-# e.g., generate first.last username variants
-crunch 5 5 -p john smith
+# Hydra can't read a pipe: write a file, or use its own generator
+crunch 4 4 0123456789 -o pins.txt && hydra -l admin -P pins.txt ssh://target
+hydra -l admin -x 4:4:1 ssh://target                       # 4 digits, no wordlist needed
 ```
+
+> [!warning] **Hydra with crunch can fail silently.** `hydra -P -` stops with `File for passwords not found: -`. Worse, `hydra -P <(crunch …)` runs normally and reports **0 valid passwords** even when the right one is in the list (lab-confirmed): Hydra reads the file more than once, and a pipe can only be read once.
 
 ---
 
-## Splitting Large Wordlists
+## Size check before you run
+
+Crunch prints the size first, then starts straight away. To see only the size:
 
 ```bash
-# Split into 100MB files
-crunch 8 8 mixalpha-numeric -b 100mb -o START
-
-# Split into 1M line files
-crunch 8 8 0123456789 -c 1000000 -o START
-# Creates: crunch1.txt, crunch2.txt, ...
+crunch 8 8 -f /usr/share/crunch/charset.lst lalpha-numeric 2>&1 >/dev/null | head -7     # 23 TB
 ```
 
----
+| Set | Length | Words |
+|---|---|---|
+| digits | 6 | 1 million |
+| digits | 8 | 100 million |
+| lower + digits | 6 | 2.2 billion |
+| lower + digits | 8 | 2.8 trillion (23 TB on disk) |
+| upper + lower + digits | 6 | 57 billion |
 
-## Practical Examples
-
-```bash
-# 4-digit PIN (ATM/phone)
-crunch 4 4 0123456789 -o pins.txt
-
-# 6-char numeric OTP
-crunch 6 6 0123456789 -o otp.txt
-
-# WPA passphrase: 8-char lowercase + digits
-crunch 8 8 abcdefghijklmnopqrstuvwxyz0123456789 -o wpa.txt
-
-# Company password pattern: Corp + 4 digits
-crunch 8 8 -t Corp%%%% -o corp_passwords.txt
-
-# Pipe into aircrack-ng (WPA)
-crunch 8 8 0123456789 | aircrack-ng capture.cap -e SSID -w -
-
-# Pipe into john
-crunch 6 6 0123456789 | john --stdin hash.txt
-
-# Generate seasonal passwords (Summer + year + symbol)
-crunch 10 10 -t Summer2024^
-```
-
----
-
-## Size Estimation
-
-```bash
-# crunch will show estimated size before generating
-crunch 8 8 abcdefghijklmnopqrstuvwxyz0123456789
-# Output: Crunch will now generate the following amount of data: X MB/GB
-
-# Calculate manually:
-# charset_size ^ length = number of combinations
-# e.g., 36^8 = 2,821,109,907,456 ≈ 2.8 trillion (too large to save)
-# Always pipe into tool or use tight patterns to keep lists manageable
-```
+> [!note] **See also** — [[Tools/Wordlists/cupp|cupp]] (lists built from personal details), [[Tools/Web/CeWL|CeWL]] (words from a target's website), [[Tools/Wordlists/seclist|SecLists]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
-*Model: claude-sonnet-4-6*
+*Updated: 2026-12-22*
+*Model: claude-opus-5-6*

@@ -2,109 +2,61 @@
 
 **Tags:** `#joomlascan` `#joomla` `#cms` `#webenumeration` `#web`
 
-Joomla component and vulnerability scanner. Enumerates installed components, modules, plugins, and templates, then cross-references findings against a vulnerability database. Built from the ashes of joomscan, with an updated component list and vulnerability database.
+Small Python 2 script that brute-forces Joomla **component names** (1,235 `com_*` entries) and reports exposed readme, license, changelog and manifest files plus open directory listings. That is all it does: it has **no vulnerability or CVE data**, no version detection, and no module, plugin or template checks. Unmaintained since September 2022. For a real Joomla assessment, start with the manual checks in [[Tools/Web/joomscan|joomscan]].
 
 **Source:** https://github.com/drego85/JoomlaScan
-**Install:**
-```bash
-git clone https://github.com/drego85/JoomlaScan.git
-cd JoomlaScan
-pip install -r requirements.txt
-python joomlascan.py
-```
+**Install:** there is no `requirements.txt`. It needs Python 2 with `requests` and `beautifulsoup4`; Python 3 fails with a `SyntaxError`.
 
 ```bash
-python joomlascan.py -u http://target.com
+git clone https://github.com/drego85/JoomlaScan && cd JoomlaScan
+python2 -c 'import requests, bs4'          # check the dependencies first
+python2 joomlascan.py -u http://target.com
 ```
 
-> [!note]
-> Also consider `joomscan` (OWASP, `sudo apt install joomscan`) — older but pre-installed on Kali. JoomlaScan has a larger component database. Both are passive scanners — they probe paths to detect components, no active exploitation. After identifying components, cross-reference with ExploitDB.
+> [!note] **Lab-checked 2026-12-22** (JoomlaScan 0.5beta, Python 2.7) by reading the source and running it against a mock Joomla site with three components. It found all three when the server sent `Content-Length`, and **none** when it didn't.
 
 ---
 
-## Basic Usage
+## Options
 
-```bash
-# Scan target
-python joomlascan.py -u http://target.com
-
-# With threads
-python joomlascan.py -u http://target.com -t 10
-
-# Specify port
-python joomlascan.py -u http://target.com -p 8080
-
-# User agent
-python joomlascan.py -u http://target.com -a "Mozilla/5.0"
-```
-
----
-
-## joomscan (OWASP — pre-installed on Kali)
-
-```bash
-# Basic scan
-joomscan -u http://target.com
-
-# With proxy
-joomscan -u http://target.com --proxy http://127.0.0.1:8080
-
-# Enumerate components
-joomscan -u http://target.com --enumerate-components
-
-# Brute force admin
-joomscan -u http://target.com --brute-force-login
-
-# Output to file
-joomscan -u http://target.com -ec --output report.txt
-```
-
----
-
-## What It Checks
-
-| Category | Detail |
+| Flag | Reality |
 |---|---|
-| Version | Joomla core version (from meta tags, XML manifests) |
-| Components | com_* extensions by path probing |
-| Modules | mod_* sidebar/widget modules |
-| Plugins | System, content, authentication plugins |
-| Templates | Installed templates |
-| Config | Configuration exposure (configuration.php~, .bak) |
-| Admin | /administrator/ login page detection |
-| Vulnerabilities | CVE cross-reference per detected version/component |
+| `-u <url>` | Required, including `http://` or `https://` |
+| `-t <n>` | Accepted but **ignored**: a type-check bug keeps it at 10 threads (`-t 30` still printed "10 concurrent threads") |
+| `-v` / `-h` | Version / help |
+
+There is no port, user-agent or proxy flag. Put the port in the URL. For a proxy, set `http_proxy` / `https_proxy`, which Python `requests` honours.
 
 ---
 
-## Post-Scan Actions
+## Gotchas
+
+- **Silent false negatives.** The script reads the `Content-Length` header and treats a response without one as "not there". Dynamic pages behind Apache, nginx or a CDN often use chunked encoding, so a scan can end with `End Scanner` and no findings on a site full of components. Check first:
+  ```bash
+  curl -sI 'http://target.com/index.php?option=com_content' | grep -i content-length    # no output = don't trust the scan
+  ```
+- **Its "LICENSE file found" lines are often the useful ones.** They include `com_x/x.xml`, the component's manifest, which contains the exact version:
+  ```bash
+  curl -s http://target.com/administrator/components/com_jce/jce.xml | grep -i '<version>'
+  ```
+
+---
+
+## ffuf does the same job without the bug
+
+Reuse the component list with a maintained fuzzer:
 
 ```bash
-# Version disclosure
-curl http://target.com/administrator/manifests/files/joomla.xml
-curl http://target.com/language/en-GB/en-GB.xml
-
-# Admin login
-http://target.com/administrator/
-
-# Default/weak credentials
-# admin:admin, admin:password, admin:joomla
-
-# Search for component vulns
-searchsploit joomla com_[component_name]
-searchsploit joomla 3.x
-searchsploit joomla 4.x
-
-# Config exposure
-curl http://target.com/configuration.php~
-curl http://target.com/configuration.php.bak
-
-# Notable Joomla CVEs
-# CVE-2023-23752 — Joomla 4.0.0-4.2.7 — unauthenticated info disclosure (API)
-# CVE-2015-8562 — Joomla < 3.4.6 — PHP object injection RCE
+ffuf -w comptotestdb.txt -u 'http://target.com/administrator/components/FUZZ/' -mc 200,403 -ac
+ffuf -w comptotestdb.txt -u 'http://target.com/index.php?option=FUZZ' -mc 200 -ac
 ```
+
+`-ac` can hide real pages that look like the error page; see [[Class notes/HTB Academy/CWES Claude/Web Fuzzing|Web Fuzzing]].
+
+> [!note] **See also** — [[Tools/Web/joomscan|joomscan]] (version, admin page, backups, plus the CVE workflow), [[Tools/Web/droopscan|droopscan]], [[Class notes/HTB Academy/CPTS v2 (claude)/Attacking Common Applications#Joomla|Attacking Common Applications → Joomla]].
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
-*Model: claude-sonnet-4-6*
+*Updated: 2026-12-22*
+*Model: claude-opus-5-6*

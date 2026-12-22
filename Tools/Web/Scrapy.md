@@ -2,183 +2,128 @@
 
 **Tags:** `#scrapy` `#webcrawler` `#spider` `#webenumeration` `#web` `#recon`
 
-Python web crawling and scraping framework. Used in pentesting to spider websites and extract links, emails, hidden paths, comments, JavaScript files, and API endpoints. More powerful and scriptable than simple link grabbers — handles JavaScript-heavy sites (with Splash), authentication, and custom extraction logic.
+Python crawling framework. For ordinary recon spidering, use `katana` or Burp's crawler. Scrapy is worth it when you need **custom extraction** across a whole site: every form and its fields, HTML comments, email addresses, API paths inside JavaScript, or data behind a login. It does not execute JavaScript; for that, use [[Tools/Web/Playwright|Playwright]].
 
-**Source:** https://scrapy.org / https://github.com/scrapy/scrapy
-**Install:** `pip3 install scrapy`
+**Source:** https://github.com/scrapy/scrapy
+**Install:** `pipx install scrapy`, or `sudo apt install python3-scrapy`
 
-```bash
-scrapy startproject myspider
-scrapy crawl myspider
-```
-
-> [!note]
-> For quick recon spidering, the HTB ReconSpider script (single-file Scrapy-based spider) is the easiest entry point. For real engagements, Katana (ProjectDiscovery) or Burp's crawler are more practical. Scrapy shines when you need customized extraction — pulling all API endpoints, all form fields, all email addresses, etc.
+> [!note] **Lab-checked 2026-12-22** (Scrapy 2.20.0) against a small mock site with a login form, a comment, a `mailto:` link, an off-site link and a JavaScript file. The spider, the selectors and the proxy behaviour below were all run. Katana commands were not re-run here.
 
 ---
 
-## HTB ReconSpider (Quick Start)
+## Recon spider
 
-```bash
-# HTB Academy's pre-built spider (wraps Scrapy)
-wget https://academy.hackthebox.com/storage/modules/279/ReconSpider.zip
-unzip ReconSpider.zip
-python3 ReconSpider.py http://target.com
-
-# Output: JSON file with links, emails, hosts, JS files, form fields
-cat results.json | python3 -m json.tool
-```
-
----
-
-## Scrapy Shell (Interactive)
-
-```bash
-# Test selectors interactively
-scrapy shell "http://target.com"
-
-# Inside shell:
-response.status               # HTTP status
-response.headers              # response headers
-response.url                  # final URL (after redirects)
-response.text                 # full HTML body
-
-# CSS selectors
-response.css('a::attr(href)').getall()           # all links
-response.css('input::attr(name)').getall()       # all form field names
-response.css('form::attr(action)').getall()      # form action URLs
-response.css('script::attr(src)').getall()       # JS file URLs
-response.css('meta[name="description"]::attr(content)').get()
-
-# XPath
-response.xpath('//a/@href').getall()
-response.xpath('//comment()').getall()           # HTML comments
-response.xpath('//@data-*').getall()             # data attributes
-```
-
----
-
-## Quick Spider — Extract Links
+One file, no project needed. It records forms, comments, emails and quoted paths found in JavaScript, and stays on the target host.
 
 ```python
-# spider.py — minimal link extractor
-import scrapy
-
-class LinkSpider(scrapy.Spider):
-    name = "links"
-    start_urls = ["http://target.com"]
-    allowed_domains = ["target.com"]
-
-    custom_settings = {
-        'DEPTH_LIMIT': 3,
-        'DOWNLOAD_DELAY': 1,
-        'USER_AGENT': 'Mozilla/5.0',
-        'ROBOTSTXT_OBEY': False,
-    }
-
-    def parse(self, response):
-        # Extract all links
-        for link in response.css('a::attr(href)').getall():
-            yield {"url": response.urljoin(link), "found_on": response.url}
-        # Follow internal links
-        for href in response.css('a::attr(href)').getall():
-            yield response.follow(href, self.parse)
-```
-
-```bash
-# Run spider, output to JSON
-scrapy runspider spider.py -o links.json
-```
-
----
-
-## Recon-Focused Spider
-
-```python
-# Extracts links, emails, forms, JS files, comments
-import scrapy, re
+# recon.py
+import re, scrapy
+from urllib.parse import urlsplit
+from scrapy.linkextractors import LinkExtractor
 
 class ReconSpider(scrapy.Spider):
     name = "recon"
-    start_urls = ["http://target.com"]
-    allowed_domains = ["target.com"]
+    custom_settings = {"DEPTH_LIMIT": 3, "ROBOTSTXT_OBEY": False, "LOG_LEVEL": "WARNING"}
+    EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+    API = re.compile(r"""["'`](/[\w./{}-]{2,})["'`]""")
 
-    custom_settings = {
-        'DEPTH_LIMIT': 3,
-        'ROBOTSTXT_OBEY': False,
-        'DOWNLOAD_DELAY': 0.5,
-    }
+    def __init__(self, url, **kw):
+        super().__init__(**kw)
+        self.start_urls = [url]
+        host = urlsplit(url)
+        self.allowed_domains = [host.hostname]                  # offsite filter: no port
+        self.links = LinkExtractor(allow_domains=[host.netloc]) # compares host:port
 
     def parse(self, response):
-        # Links
-        links = response.css('a::attr(href)').getall()
-        # Emails
-        emails = re.findall(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+', response.text)
-        # Forms
-        forms = response.css('form').getall()
-        # JS files
-        scripts = response.css('script::attr(src)').getall()
-        # Comments
-        comments = response.xpath('//comment()').getall()
-
+        if not isinstance(response, scrapy.http.TextResponse):
+            return
+        is_html = isinstance(response, scrapy.http.HtmlResponse)
         yield {
             "url": response.url,
-            "links": links,
-            "emails": emails,
-            "forms": len(forms),
-            "scripts": scripts,
-            "comments": [c for c in comments if len(c) > 20],
+            "emails": sorted(set(self.EMAIL.findall(response.text))),
+            "forms": [{"action": f.attrib.get("action"), "method": f.attrib.get("method", "GET"),
+                       "inputs": f.css("[name]::attr(name)").getall()} for f in response.css("form")] if is_html else [],
+            "comments": [c for c in response.xpath("//comment()").getall() if len(c) > 20] if is_html else [],
+            "paths_in_js": sorted(set(self.API.findall(response.text))) if not is_html else [],
         }
-
-        for href in links:
-            yield response.follow(href, self.parse)
+        if is_html:
+            for link in self.links.extract_links(response):
+                yield response.follow(link, self.parse)
+            for src in response.css("script::attr(src)").getall():
+                yield response.follow(src, self.parse)
 ```
-
----
-
-## Useful Settings
-
-```python
-custom_settings = {
-    'DEPTH_LIMIT': 3,                # max crawl depth
-    'DOWNLOAD_DELAY': 1,             # seconds between requests
-    'CONCURRENT_REQUESTS': 8,        # parallel requests
-    'ROBOTSTXT_OBEY': False,         # ignore robots.txt
-    'USER_AGENT': 'Mozilla/5.0',
-    'COOKIES_ENABLED': True,
-    'HTTPCACHE_ENABLED': True,       # cache responses
-    'LOG_LEVEL': 'ERROR',            # quiet output
-    # Proxy
-    'DOWNLOADER_MIDDLEWARES': {
-        'scrapy.downloadermiddlewares.httpproxy.HttpProxyMiddleware': 1,
-    },
-    'HTTP_PROXY': 'http://127.0.0.1:8080',
-}
-```
-
----
-
-## Alternative: Katana (ProjectDiscovery)
 
 ```bash
-# Faster, purpose-built for pentest recon
-go install github.com/projectdiscovery/katana/cmd/katana@latest
-
-# Basic crawl
-katana -u http://target.com
-
-# With depth + JS parsing
-katana -u http://target.com -d 3 -jc
-
-# Output endpoints for fuzzing
-katana -u http://target.com -d 3 -ef css,png,jpg,woff | tee endpoints.txt
-
-# Pipe to dalfox for XSS
-katana -u http://target.com -d 3 -silent | dalfox pipe
+scrapy runspider recon.py -a url=http://target.com/ -O recon.json      # -O overwrites, -o appends
+jq -r '.[].paths_in_js[]' recon.json | sort -u                         # API paths to fuzz
+jq -r '.[].comments[]' recon.json | sort -u
+jq -c '.[] | select(.forms != []) | {url, forms}' recon.json
 ```
+
+> [!warning] **Don't follow raw `href` values.** The usual `for href in response.css('a::attr(href)')…: yield response.follow(href)` loop crashes on the first `mailto:` or `tel:` link (`ValueError: Missing scheme in request url`), and **every link after it on that page is lost**. The crawl still exits normally with partial results. `LinkExtractor` skips those links, and also images and archives.
+
+---
+
+## Selectors (interactive shell)
+
+```bash
+scrapy shell 'http://target.com'
+```
+
+```python
+response.status, response.url, response.headers
+response.css('a::attr(href)').getall()                       # links
+response.css('input::attr(name)').getall()                   # field names
+response.css('script::attr(src)').getall()                   # JS files
+response.xpath('//comment()').getall()                       # HTML comments
+response.xpath('//@*[starts-with(name(),"data-")]').getall() # data-* attributes ('//@data-*' is invalid XPath)
+```
+
+---
+
+## Settings that matter on an engagement
+
+Pass them with `-s NAME=value` or put them in `custom_settings`.
+
+| Setting | Why |
+|---|---|
+| `USER_AGENT` | The default announces `Scrapy/<version> (+https://scrapy.org)` |
+| `DOWNLOAD_DELAY`, `CONCURRENT_REQUESTS_PER_DOMAIN` | Throttle. With `runspider` the default delay is **0** |
+| `DEPTH_LIMIT` | Default is unlimited, so calendars and filters can trap the crawl |
+| `CLOSESPIDER_PAGECOUNT` | Hard stop after about *n* pages |
+| `ROBOTSTXT_OBEY` | Off with `runspider`, **on** in projects made by `startproject` |
+| `HTTPCACHE_ENABLED` | Re-run your parsing without hitting the target again |
+| `JOBDIR=crawl1` | Pause with Ctrl-C and resume later |
+
+**Through Burp:** use the environment variable. Scrapy has no `HTTP_PROXY` setting, so putting one in `custom_settings` does nothing and your traffic goes direct (lab-confirmed).
+
+```bash
+http_proxy=http://127.0.0.1:8080 https_proxy=http://127.0.0.1:8080 scrapy runspider recon.py -a url=http://target.com/
+```
+
+**Behind a login:** send your session cookie with the first request by adding this to the spider, and exclude logout links with `LinkExtractor(deny=r"logout|signout", …)`. Crawling as a logged-in user follows *every* link, including "delete" links that work over GET.
+
+```python
+    async def start(self):
+        for u in self.start_urls:
+            yield scrapy.Request(u, cookies={"session": "VALUE"})
+```
+
+---
+
+## Quicker alternatives
+
+```bash
+# Katana: fast, parses JS for endpoints
+katana -u http://target.com -d 3 -jc -silent -ef css,png,jpg,woff | tee endpoints.txt
+```
+
+HTB Academy's **ReconSpider** is a ready-made single-file Scrapy spider. The direct download link that used to be here now returns 404, so get it from the Information Gathering module.
+
+> [!note] **See also** — [[Tools/Web/Playwright|Playwright]] (JavaScript-heavy sites), [[Tools/Web/CeWL|CeWL]] (wordlists from page text), [[Class notes/HTB Academy/CWES Claude/Web Fuzzing|Web Fuzzing]] (unlinked content a crawler can't see).
 
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-03-13*
-*Model: claude-sonnet-4-6*
+*Updated: 2026-12-22*
+*Model: claude-opus-5-6*

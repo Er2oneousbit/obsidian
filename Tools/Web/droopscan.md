@@ -12,7 +12,7 @@ droopescan scan drupal -u http://target.com
 ```
 
 > [!note]
-> droopscan is the primary tool for Drupal. For Joomla, JoomlaScan gives better component coverage. For WordPress, use WPScan. Version detection is probabilistic — based on which core files are present — so results show a range of possible versions.
+> droopscan is the primary tool for Drupal. For Joomla, use [[Tools/Web/joomscan|joomscan]] for enumeration and look up CVEs by version. For WordPress, use WPScan. Version detection is probabilistic — based on which core files are present — so results show a range of possible versions.
 
 ---
 
@@ -110,5 +110,5 @@ searchsploit joomla 4.x
 ---
 
 *Created: 2026-03-13*
-*Updated: 2026-07-31*
+*Updated: 2026-12-22*
 *Model: claude-opus-5*
